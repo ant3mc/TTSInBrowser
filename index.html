@@ -1382,7 +1382,7 @@ lines.push('');
 }
 flush();
 let result = lines.join('\n');
-result = result.replace(/\n{3,}/g, '\n').trim();
+result = result.replace(/\n{3,}/g, '\n\n').trim();
 return result;
 }
 function navigateSubFragment(direction) {
@@ -1866,7 +1866,7 @@ return text
 .replace(/\r\n/g, '\n')
 .replace(/\r/g, '\n')
 .replace(/\v/g, '\n')
-.replace(/\n{3,}/g, '\n');
+.replace(/\n{3,}/g, '\n\n');
 }
 function splitIntoFragments(text) {
 if (!text || typeof text !== 'string') return [];
@@ -2026,7 +2026,7 @@ reader.readAsText(file, 'UTF-8');
 function scrollCurrentFragmentIntoView() {
 const box = textContent.parentElement;
 const span = textContent.querySelector('.current-fragment');
-if (!span || !box || !box.clientHeight || textContent.classList.contains('hidden')) return;
+if (!span || !box || !box.clientHeight || textContent.classList.contains('hidden')) return false;
 // Верх первой видимой строки: ведущие пробелы и переводы строк пропускаем.
 const node = span.firstChild;
 const first = node && node.nodeType === 3 ? node.textContent.search(/\S/) : -1;
@@ -2044,6 +2044,7 @@ const target = box.scrollTop
 - box.getBoundingClientRect().top
 - pad;
 box.scrollTop = Math.max(0, Math.min(target, box.scrollHeight - box.clientHeight));
+return true;
 }
 let scrollRaf = 0;
 function scheduleScrollToCurrent() {
@@ -2056,22 +2057,58 @@ if (!player.userScrolled) scrollCurrentFragmentIntoView();
 });
 }
 window.addEventListener('resize', scheduleScrollToCurrent);
+let renderedFragments = null;
+let fragmentSpans = [];
+let highlightedSpan = null;
+let scrollPending = false;
 function updateTextDisplay() {
-if (player.fragments.length === 0) return;
+const list = player.fragments;
+if (list.length === 0) {
 textContent.replaceChildren();
-player.fragments.forEach((fragment, index) => {
-const isCurrent = index === player.currentFragmentIndex;
+renderedFragments = null;
+fragmentSpans = [];
+highlightedSpan = null;
+scrollPending = false;
+return;
+}
+const rebuilt = renderedFragments !== list;
+if (rebuilt) {
+const batch = document.createDocumentFragment();
+fragmentSpans = new Array(list.length);
+for (let i = 0; i < list.length; i++) {
 const span = document.createElement('span');
-span.dataset.index = index;
-if (isCurrent) span.className = 'current-fragment';
-span.textContent = fragment;
-textContent.appendChild(span);
-textContent.appendChild(document.createTextNode(' '));
-});
-const currentSpan = textContent.querySelector('.current-fragment');
-if (currentSpan) {
-currentSpan.setAttribute('aria-current', 'location');
-scheduleScrollToCurrent();
+span.dataset.index = i;
+span.textContent = list[i];
+fragmentSpans[i] = span;
+batch.appendChild(span);
+batch.appendChild(document.createTextNode(' '));
+}
+textContent.replaceChildren(batch);
+renderedFragments = list;
+highlightedSpan = null;
+}
+const current = fragmentSpans[player.currentFragmentIndex] || null;
+const changed = highlightedSpan !== current;
+if (changed) {
+if (highlightedSpan) {
+highlightedSpan.classList.remove('current-fragment');
+highlightedSpan.removeAttribute('aria-current');
+}
+if (current) {
+current.classList.add('current-fragment');
+current.setAttribute('aria-current', 'location');
+}
+highlightedSpan = current;
+}
+// Подсветка и прокрутка применяются в одном кадре: без промежуточной отрисовки со старым scrollTop.
+if (current && (rebuilt || changed || scrollPending)) {
+cancelAnimationFrame(scrollRaf);
+scrollRaf = 0;
+if (player.userScrolled) {
+scrollPending = false;
+} else {
+scrollPending = !scrollCurrentFragmentIntoView();
+}
 }
 }
 function splitIntoSubFragments(text) {
