@@ -274,6 +274,8 @@ background: #ffebee;
 <li>Поддержка пользовательского словаря замен; загруженный внешний словарь полностью заменяет встроенный</li>
 <li>Управление с клавиатуры</li>
 <li>Сохранение позиции для последних 20 файлов</li>
+<li>Автоматическое сохранение позиции при выходе в меню, закрытии приложения и закрытии вкладки: начиная с третьего фрагмента, если номер фрагмента изменился с последнего сохранения или сохранённой позиции ещё нет</li>
+<li>Ограничение размера файла текста и файла словаря: 10 мегабайт, проверка выполняется до чтения файла</li>
 <li>Автоматический переход в полноэкранный режим браузера при новом старте озвучки нажатием кнопки «Пуск/Пауза» или одиночным касанием центра экрана</li>
 </ul>
 <p><strong>Горячие клавиши:</strong></p>
@@ -344,6 +346,7 @@ background: #ffebee;
 </div>
 <input type="file" id="fileInput" accept=".txt,.md,.markdown,.html,.htm" class="visually-hidden" tabindex="-1">
 <input type="file" id="dictInput" accept=".txt" class="visually-hidden" tabindex="-1">
+<div id="globalAnnouncer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
 <script>
 const Storage = {
 set(key, value) {
@@ -453,6 +456,29 @@ updateStatus(`Позиция сохранена: фрагмент ${player.curre
 updateStatus('Не удалось сохранить позиции', 'error');
 }
 }
+// Автосохранение позиции: только для файлов, начиная с третьего фрагмента,
+// и только если сохранённой позиции ещё нет либо номер фрагмента изменился.
+// При пороге от третьего фрагмента возврат нуля из loadPositionForFile
+// однозначно означает «сохранять», поэтому отдельный помощник не нужен.
+function autoSavePositionOnExit(silent = false) {
+if (currentMode !== 'file') return false;
+if (player.fragments.length === 0) return false;
+const currentNumber = player.currentFragmentIndex + 1;
+if (currentNumber < CONFIG.AUTO_SAVE_MIN_FRAGMENT_NUMBER) return false;
+const fileInput = document.getElementById('fileInput');
+if (!fileInput.files || !fileInput.files[0]) return false;
+const savedIndex = loadPositionForFile(fileInput.files[0].name);
+if (savedIndex === player.currentFragmentIndex) return false;
+const saved = saveCurrentPosition();
+if (!silent) {
+if (saved) {
+updateStatus(`Позиция сохранена автоматически: фрагмент ${currentNumber} из ${player.fragments.length}`, 'info');
+} else {
+updateStatus('Не удалось автоматически сохранить позицию', 'error');
+}
+}
+return saved;
+}
 const CONFIG = {
 MIN_SPEED: 0.05,
 MAX_SPEED: 2.0,
@@ -472,8 +498,16 @@ WATCHDOG_CPS_DEFAULT: 4,
 WATCHDOG_CPS_BY_LANG: null,
 WATCHDOG_BUFFER_MS: 12000,
 WATCHDOG_SAFETY_LIMIT_MS: 900000,
-WATCHDOG_START_TIMEOUT_MS: 20000
+WATCHDOG_START_TIMEOUT_MS: 15000,
+MAX_FILE_SIZE_BYTES: 10 * 1024 * 1024,
+AUTO_SAVE_MIN_FRAGMENT_NUMBER: 3
 };
+function getMaxFileSizeMB() {
+return Math.round(CONFIG.MAX_FILE_SIZE_BYTES / (1024 * 1024));
+}
+function isFileTooLarge(file) {
+return file.size > CONFIG.MAX_FILE_SIZE_BYTES;
+}
 const modalLastFocused = new WeakMap();
 let voices = [];
 let currentSpeed = 1.0;
@@ -498,6 +532,7 @@ let replacementDictSortedKeys = sortReplacementKeys(replacementDict);
 let minFragmentLength = CONFIG.DEFAULT_MIN_FRAGMENT_LENGTH;
 let mainFragmentLength = CONFIG.DEFAULT_MAIN_FRAGMENT_LENGTH;
 let statusClearTimeout = null;
+let announceTimer = null;
 let singleTapTimer = null;
 let statusSequence = 0;
 let preparedTextContent = null;
@@ -1660,6 +1695,7 @@ updateStatus('Режим ввода текста. Введите или вста
 setTimeout(() => textInput.focus(), 100);
 }
 function closeApp() {
+autoSavePositionOnExit();
 if (confirm('Закрыть приложение?')) window.close();
 }
 function createOverlay() {
@@ -1680,6 +1716,9 @@ mainInterface.classList.add('hidden');
 settingsScreen.classList.add('hidden');
 startScreen.classList.remove('hidden');
 updateResumeTextVisibility();
+// Автосохранение после переключения экранов: сообщение статуса
+// уходит в живую область меню, иначе оно осталось бы в скрытом интерфейсе.
+autoSavePositionOnExit();
 setTimeout(() => {
 if (!resumeTextBtn.classList.contains('hidden')) {
 resumeTextBtn.focus();
@@ -1751,6 +1790,25 @@ dictErrors.appendChild(errorList);
 function handleDictFile(file) {
 if (!file) return;
 openModal('dictModal');
+// Проверка размера до чтения файла.
+if (isFileTooLarge(file)) {
+const limitMB = getMaxFileSizeMB();
+dictInfo.innerHTML = '';
+const sizeFileLine = document.createElement('div');
+sizeFileLine.textContent = 'Файл: ';
+const sizeNameSpan = document.createElement('strong');
+sizeNameSpan.textContent = file.name || 'без имени';
+sizeFileLine.appendChild(sizeNameSpan);
+dictInfo.appendChild(sizeFileLine);
+const sizeKeepLine = document.createElement('div');
+sizeKeepLine.textContent = 'Активный словарь не изменён.';
+dictInfo.appendChild(sizeKeepLine);
+dictStatus.textContent = `Файл слишком большой (максимум ${limitMB} мегабайт)`;
+dictStatus.className = 'status error';
+dictErrors.textContent = '';
+updateStatus(`Словарь "${file.name}" не загружен: файл слишком большой (максимум ${limitMB} мегабайт). Прежние замены сохранены.`, 'error');
+return;
+}
 const reader = new FileReader();
 reader.onload = function(e) {
 let totalLines = 0, validEntries = 0, errors = [];
@@ -1924,7 +1982,7 @@ if (isLineBreak(c)) {
 const next = i + 1 < textLength ? text[i + 1] : '';
 if (next && isHWS(next)) {
 let j = i + 1;
-while (j < textLength && isHWS(text[j])) j++;
+while (j < textLength && isHWS(next)) j++;
 return { priority: 7, end: j };
 }
 }
@@ -1985,14 +2043,15 @@ return fragments;
 }
 function handleFileSelect(file) {
 if (!file) return;
+// Проверка размера до чтения файла: сравниваются байты, а не длина текста.
+if (isFileTooLarge(file)) {
+updateStatus(`Файл слишком большой (максимум ${getMaxFileSizeMB()} мегабайт)`, 'error');
+return;
+}
 const reader = new FileReader();
 reader.onload = function(e) {
 try {
 let content = e.target.result;
-if (content.length > 10 * 1024 * 1024) {
-updateStatus('Файл слишком большой (максимум 10 мегабайт)', 'error');
-return;
-}
 const fileName = file.name.toLowerCase();
 if (fileName.endsWith('.html') || fileName.endsWith('.htm')) {
 content = extractTextFromHtml(content);
@@ -2165,6 +2224,25 @@ const tail = text.substring(start).trim();
 if (tail) parts.push(tail);
 return parts;
 }
+// Когда основной интерфейс скрыт (меню, настройки), элемент статуса тоже скрыт
+// и экранный диктор его не читает. Тогда сообщение дублируется в живую область.
+function announceOutsideMainInterface(message) {
+const announcer = document.getElementById('globalAnnouncer');
+if (!announcer) return;
+if (announceTimer) {
+clearTimeout(announceTimer);
+announceTimer = null;
+}
+if (!mainInterface.classList.contains('hidden') || !message || message.trim() === '') {
+announcer.textContent = '';
+return;
+}
+announcer.textContent = '';
+announceTimer = setTimeout(() => {
+announcer.textContent = message;
+announceTimer = null;
+}, 60);
+}
 function updateStatus(message, type = 'info') {
 statusSequence++;
 statusContainer.textContent = message;
@@ -2174,6 +2252,7 @@ statusContainer.classList.add('hidden');
 } else {
 statusContainer.classList.remove('hidden');
 }
+announceOutsideMainInterface(message);
 if (statusClearTimeout) {
 clearTimeout(statusClearTimeout);
 statusClearTimeout = null;
@@ -2413,7 +2492,8 @@ playPauseBtn.textContent = data.playing ? '⏸' : '▶';
 player.on('error', (error) => {
 let message;
 if (error === 'start-timeout') {
-message = 'Не удалось запустить озвучку (голос не ответил за 20 секунд). Проверьте голос и повторите.';
+const startSeconds = Math.round(CONFIG.WATCHDOG_START_TIMEOUT_MS / 1000);
+message = `Не удалось запустить озвучку (голос не ответил за ${startSeconds} секунд). Проверьте голос и повторите.`;
 } else if (error === 'watchdog') {
 if (currentMode === 'file') {
 message = 'Озвучка остановлена watchdog-таймером. Позиция сохранена.';
@@ -2427,6 +2507,15 @@ updateStatus(message, 'error');
 });
 player.on('done', () => {
 updateStatus('Озвучка завершена', 'info');
+});
+// Тихое автосохранение при закрытии вкладки и при её скрытии (страховка для мобильных).
+window.addEventListener('pagehide', () => {
+autoSavePositionOnExit(true);
+});
+document.addEventListener('visibilitychange', () => {
+if (document.hidden) {
+autoSavePositionOnExit(true);
+}
 });
 window.addEventListener('load', () => {
 loadAllSettings();
