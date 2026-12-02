@@ -190,7 +190,6 @@ background: #ffebee;
 <button id="menuOpenFile" class="menu-item">Открыть файл</button>
 <button id="menuTextInput" class="menu-item">Ввод текста</button>
 <button id="menuLoadDict" class="menu-item">Загрузить словарь замен</button>
-<button id="menuSavePosition" class="menu-item">Сохранить позицию</button>
 <button id="menuSettings" class="menu-item">Настройки</button>
 <button id="menuExit" class="menu-item">Выход</button>
 </div>
@@ -1129,7 +1128,7 @@ this.sessionState = 'idle';
 this.emit('statechange', { playing: false });
 this.currentFragmentIndex = Math.max(0, Math.min(this.fragments.length - 1, this.currentFragmentIndex));
 if (currentMode === 'file' && this.fragments.length > 0) {
-saveCurrentPosition();
+autoSavePositionOnExit(true);
 }
 this.emit('error', r.reason);
 return;
@@ -2529,7 +2528,6 @@ document.getElementById('menuVoice').addEventListener('click', showVoiceSelect);
 document.getElementById('menuOpenFile').addEventListener('click', openFile);
 document.getElementById('menuTextInput').addEventListener('click', startTextInput);
 document.getElementById('menuLoadDict').addEventListener('click', loadDictionary);
-document.getElementById('menuSavePosition').addEventListener('click', savePositionManually);
 document.getElementById('menuSettings').addEventListener('click', showSettings);
 document.getElementById('menuExit').addEventListener('click', closeApp);
 document.getElementById('fileInput').addEventListener('change', (e) => handleFileSelect(e.target.files[0]));
