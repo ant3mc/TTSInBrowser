@@ -53,7 +53,7 @@ padding-top: 0 !important;
 .menu-toggle { margin-left: auto; padding: 8px 12px; background: #4CAF50; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; outline: none; }
 .menu-toggle:hover { background: #45a049; }
 .text-container { flex: 1; overflow: auto; padding: 10px; background: #fafafa; overflow-anchor: none; }
-#textContent { line-height: 1.6; color: #333; max-width: 100%; white-space: pre-wrap; overflow-wrap: break-word; hyphens: auto; min-height: 100%; touch-action: manipulation; }
+#textContent { line-height: 1.6; max-width: 100%; white-space: pre-wrap; overflow-wrap: break-word; hyphens: auto; min-height: 100%; touch-action: manipulation; }
 #textInput { width: 100%; height: 100%; border: none; outline: none; line-height: 1.6; padding: 20px; background: #fafafa; resize: none; font-family: Arial, sans-serif; color: #333; }
 .modal { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.3); z-index: 1001; max-width: none; width: 90%; }
 .modal h2 { margin-bottom: 20px; text-align: center; }
@@ -275,7 +275,7 @@ background: #ffebee;
 <li>Сохранение позиции для последних 20 файлов</li>
 <li>Автоматическое сохранение позиции при выходе в меню, закрытии приложения и закрытии вкладки: начиная с третьего фрагмента, если номер фрагмента изменился с последнего сохранения или сохранённой позиции ещё нет</li>
 <li>Ограничение размера файла текста и файла словаря: 10 мегабайт, проверка выполняется до чтения файла</li>
-<li>Автоматический переход в полноэкранный режим браузера при новом старте озвучки нажатием кнопки «Пуск/Пауза» или одиночным касанием центра экрана</li>
+<li>Автоматический переход в полноэкранный режим браузера при новом старте озвучки нажатием кнопки «Пуск/Пауза» или одиночным касанием центра экрана, а также при скрытии панели управления</li>
 </ul>
 <p><strong>Горячие клавиши:</strong></p>
 <ul>
@@ -299,11 +299,11 @@ background: #ffebee;
 <p><strong>Управление касаниями (на экране с текстом):</strong></p>
 <ul>
 <li><strong>Одиночное касание в центр экрана</strong> — пауза / возобновление воспроизведения. При запуске воспроизведения также запрашивается полноэкранный режим браузера.</li>
-<li><strong>Двойное касание в центр экрана</strong> — скрыть / показать панель управления.</li>
+<li><strong>Двойное касание в центр экрана</strong> — скрыть / показать панель управления. При скрытии запрашивается полноэкранный режим.</li>
 </ul>
 <p><strong>Полноэкранный режим браузера:</strong></p>
 <ul>
-<li>При запуске воспроизведения экранной кнопкой «Пуск/Пауза» или одиночным касанием центра экрана, если страница ещё не находится в полноэкранном режиме, браузер запрашивает полноэкранный режим. Это относится и к возобновлению после паузы.</li>
+<li>При запуске воспроизведения экранной кнопкой «Пуск/Пауза» или одиночным касанием центра экрана, если страница ещё не находится в полноэкранном режиме, браузер запрашивает полноэкранный режим. Это относится и к возобновлению после паузы, и к скрытию панели управления (двойное касание центра или Alt+F).</li>
 <li>Запуск с клавиатуры (пробел, K, Alt+K) полноэкранный режим не инициирует.</li>
 </ul>
 <p><strong>Важно для мобильных устройств:</strong></p>
@@ -1337,6 +1337,7 @@ setFocusClass();
 } else {
 controls.classList.add('hidden');
 status.classList.add('hidden');
+requestFullscreenForPlayback();
 updateStatus('Панель управления скрыта', 'info');
 removeFocusClasses();
 }
@@ -2205,7 +2206,7 @@ if (end === -1 && isLineBreak(c)) {
 const next = i + 1 < len ? text[i + 1] : '';
 if (next && isHWS(next)) {
 let j = i + 1;
-while (j < len && isHWS(text[j])) j++;
+while (j < len && isHWS(next)) j++;
 end = j;
 }
 }
