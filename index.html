@@ -300,6 +300,9 @@ background: #ffebee;
 <ul>
 <li><strong>Одиночное касание в центр экрана</strong> — пауза / возобновление воспроизведения. При запуске воспроизведения также запрашивается полноэкранный режим браузера.</li>
 <li><strong>Двойное касание в центр экрана</strong> — скрыть / показать панель управления. При скрытии запрашивается полноэкранный режим.</li>
+<li><strong>Одиночное касание слева / справа</strong> — прокрутка текста на страницу вверх / вниз (ручная прокрутка отключает авто-центрирование до смены основного фрагмента).</li>
+<li><strong>Двойное касание слева / справа</strong> — предыдущий / следующий фрагмент.</li>
+<li>Работает только средняя треть экрана по высоте; касания у самых краёв слева и справа игнорируются. Двойное касание засчитывается только в той же зоне, где было первое.</li>
 </ul>
 <p><strong>Полноэкранный режим браузера:</strong></p>
 <ul>
@@ -533,6 +536,7 @@ let mainFragmentLength = CONFIG.DEFAULT_MAIN_FRAGMENT_LENGTH;
 let statusClearTimeout = null;
 let announceTimer = null;
 let singleTapTimer = null;
+let singleTapZone = null;
 let statusSequence = 0;
 let preparedTextContent = null;
 if (!window.speechSynthesis) {
@@ -1323,14 +1327,20 @@ lineHeight = currentFontSize * 1.6;
 container.scrollTop += direction * lineHeight;
 player.userScrolled = true;
 }
+function scrollTextByPage(direction) {
+if (textContent.classList.contains('hidden')) return;
+const container = textContent.parentElement;
+if (!container) return;
+container.scrollTop += direction * container.clientHeight;
+player.userScrolled = true;
+}
 function toggleControlPanel() {
 const controls = document.querySelector('.control-row');
 const status = document.getElementById('status');
 const isHidden = controls.classList.contains('hidden');
 if (isHidden) {
 controls.classList.remove('hidden');
-status.classList.remove('hidden');
-updateStatus('Панель управления показана', 'info');
+if (status.textContent.trim() !== '') status.classList.remove('hidden');
 if (document.activeElement === textContentEl) {
 setFocusClass();
 }
@@ -1338,7 +1348,6 @@ setFocusClass();
 controls.classList.add('hidden');
 status.classList.add('hidden');
 requestFullscreenForPlayback();
-updateStatus('Панель управления скрыта', 'info');
 removeFocusClasses();
 }
 scheduleScrollToCurrent();
@@ -1417,7 +1426,7 @@ lines.push('');
 }
 flush();
 let result = lines.join('\n');
-result = result.replace(/\n{3,}/g, '\n\n').trim();
+result = result.replace(/\n{3,}/g, '\n').trim();
 return result;
 }
 function navigateSubFragment(direction) {
@@ -1597,45 +1606,61 @@ adjustVolume(+1);
 return;
 }
 });
-function isTapInCenter(clientX, clientY) {
+function getTapZone(clientX, clientY) {
 const width = window.innerWidth;
 const height = window.innerHeight;
-const leftThird = width / 3;
-const rightThird = 2 * width / 3;
-const topThird = height / 3;
-const bottomThird = 2 * height / 3;
-return (clientX >= leftThird && clientX <= rightThird && clientY >= topThird && clientY <= bottomThird);
+if (clientY < height / 3 || clientY > 2 * height / 3) return null;
+const edge = Math.min(24, width * 0.08);
+if (clientX < edge || clientX > width - edge) return null;
+if (clientX < width / 3) return 'left';
+if (clientX > 2 * width / 3) return 'right';
+return 'center';
 }
-function handleCenterTap(event) {
+function handleTextTap(event) {
 if (textContent.classList.contains('hidden')) return;
-if (!isTapInCenter(event.clientX, event.clientY)) return;
+const zone = getTapZone(event.clientX, event.clientY);
+if (!zone) return;
 event.preventDefault();
 if (event.detail === 2) {
+if (singleTapZone === zone) {
 if (singleTapTimer) {
 clearTimeout(singleTapTimer);
 singleTapTimer = null;
 }
-toggleControlPanel();
-} else if (event.detail === 1) {
+singleTapZone = null;
+if (zone === 'center') toggleControlPanel();
+else if (zone === 'left') player.prevFragment();
+else player.nextFragment();
+}
+return;
+}
+if (event.detail !== 1) return;
 if (singleTapTimer) {
 clearTimeout(singleTapTimer);
 singleTapTimer = null;
+if (singleTapZone === zone) {
+singleTapZone = null;
 return;
+}
 }
 // Запрос полноэкранного режима требует transient activation (действия пользователя).
 // Поэтому вызываем его синхронно на первом касании, а не внутри setTimeout,
 // иначе некоторые браузеры могут отклонить запрос.
-if (!player.isPlaying && player.fragments.length > 0 && window.speechSynthesis) {
+if (zone === 'center' && !player.isPlaying && player.fragments.length > 0 && window.speechSynthesis) {
 requestFullscreenForPlayback();
 }
+singleTapZone = zone;
 singleTapTimer = setTimeout(() => {
-if (player.isPlaying) player.pause(); else player.play();
 singleTapTimer = null;
+if (zone === 'center') {
+if (player.isPlaying) player.pause(); else player.play();
+} else {
+scrollTextByPage(zone === 'left' ? -1 : 1);
+}
 }, CONFIG.DOUBLE_TAP_DELAY);
 }
-}
 if (textContent) {
-textContent.addEventListener('click', handleCenterTap);
+textContent.addEventListener('click', handleTextTap);
 }
 function showInfo() {
 openModal('infoModal');
@@ -1924,7 +1949,7 @@ return text
 .replace(/\r\n/g, '\n')
 .replace(/\r/g, '\n')
 .replace(/\v/g, '\n')
-.replace(/\n{3,}/g, '\n\n');
+.replace(/\n{3,}/g, '\n');
 }
 function splitIntoFragments(text) {
 if (!text || typeof text !== 'string') return [];
