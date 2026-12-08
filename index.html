@@ -1556,10 +1556,12 @@ if (player.isPlaying) player.pause(); else player.play();
 return;
 case 'ArrowLeft':
 event.preventDefault();
+if (event.repeat) rewindScrollSuppressed = true;
 player.prevFragment();
 return;
 case 'ArrowRight':
 event.preventDefault();
+if (event.repeat) rewindScrollSuppressed = true;
 player.nextFragment();
 return;
 case 'KeyS':
@@ -1617,10 +1619,12 @@ showStartScreen();
 return;
 case 'ArrowLeft':
 event.preventDefault();
+if (event.repeat) rewindScrollSuppressed = true;
 player.prevFragment();
 return;
 case 'ArrowRight':
 event.preventDefault();
+if (event.repeat) rewindScrollSuppressed = true;
 player.nextFragment();
 return;
 case 'ArrowDown':
@@ -1655,11 +1659,22 @@ adjustVolume(+1);
 return;
 }
 });
+// Единый обработчик отпускания клавиш перемотки.
+// Если при удержании был установлен флаг подавления прокрутки,
+// сбрасываем его и вызываем отложенную прокрутку один раз.
+document.addEventListener('keyup', function(event) {
+if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+if (rewindScrollSuppressed) {
+rewindScrollSuppressed = false;
+scheduleScrollToCurrent();
+}
+}
+});
 function getTapZone(clientX, clientY) {
 const width = window.innerWidth;
 const height = window.innerHeight;
 if (clientY < height / 3 || clientY > 2 * height / 3) return null;
-const edge = Math.min(24, width * 0.08);
+const edge = Math.min(16, width * 0.02);
 if (clientX < edge || clientX > width - edge) return null;
 if (clientX < width / 3) return 'left';
 if (clientX > 2 * width / 3) return 'right';
@@ -2056,7 +2071,7 @@ if (isLineBreak(c)) {
 const next = i + 1 < textLength ? text[i + 1] : '';
 if (next && isHWS(next)) {
 let j = i + 1;
-while (j < textLength && isHWS(next)) j++;
+while (j < textLength && isHWS(text[j])) j++;
 return { priority: 7, end: j };
 }
 }
@@ -2180,6 +2195,7 @@ box.scrollTop = Math.max(0, Math.min(target, box.scrollHeight - box.clientHeight
 return true;
 }
 let scrollRaf = 0;
+let rewindScrollSuppressed = false;
 function scheduleScrollToCurrent() {
 cancelAnimationFrame(scrollRaf);
 scrollRaf = requestAnimationFrame(() => {
@@ -2234,7 +2250,8 @@ current.setAttribute('aria-current', 'location');
 highlightedSpan = current;
 }
 // Подсветка и прокрутка применяются в одном кадре: без промежуточной отрисовки со старым scrollTop.
-if (current && (rebuilt || changed || scrollPending)) {
+// Пока клавиша перемотки удерживается (флаг rewindScrollSuppressed), прокрутка пропускается.
+if (current && (rebuilt || changed || scrollPending) && !rewindScrollSuppressed) {
 cancelAnimationFrame(scrollRaf);
 scrollRaf = 0;
 if (player.userScrolled) {
@@ -2280,7 +2297,7 @@ if (end === -1 && isLineBreak(c)) {
 const next = i + 1 < len ? text[i + 1] : '';
 if (next && isHWS(next)) {
 let j = i + 1;
-while (j < len && isHWS(next)) j++;
+while (j < len && isHWS(text[j])) j++;
 end = j;
 }
 }
