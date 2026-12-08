@@ -152,6 +152,54 @@ color: HighlightText !important;
 padding: 2px 4px;
 border-radius: 3px;
 }
+/* Настройки: подключение к темам для высокого контраста */
+html[data-theme="light"] #settingsScreen {
+    background: white;
+    color: #333;
+}
+html[data-theme="light"] #settingsScreen input,
+html[data-theme="light"] #settingsScreen select {
+    background: white;
+    color: #333;
+    border-color: #ddd;
+}
+html[data-theme="light"] #settingsScreen small {
+    color: #666;
+}
+
+@media (prefers-color-scheme: dark) {
+    #settingsScreen {
+        background: #2a2a2a;
+        color: #e0e0e0;
+    }
+    #settingsScreen input,
+    #settingsScreen select {
+        background: #1e1e1e;
+        color: #e0e0e0;
+        border-color: #444;
+    }
+    #settingsScreen small {
+        color: #aaa;
+    }
+}
+
+html[data-theme="dark"] #settingsScreen,
+html[data-theme="dark2"] #settingsScreen {
+    background: #2a2a2a;
+    color: #e0e0e0;
+}
+html[data-theme="dark"] #settingsScreen input,
+html[data-theme="dark"] #settingsScreen select,
+html[data-theme="dark2"] #settingsScreen input,
+html[data-theme="dark2"] #settingsScreen select {
+    background: #1e1e1e;
+    color: #e0e0e0;
+    border-color: #444;
+}
+html[data-theme="dark"] #settingsScreen small,
+html[data-theme="dark2"] #settingsScreen small {
+    color: #aaa;
+}
 #textContent.has-focus {
 outline: none !important;
 box-shadow: 0 0 0 6px #4CAF50, 0 0 0 6px rgba(76, 175, 80, 0.3) !important;
@@ -240,7 +288,7 @@ background: #ffebee;
 <label for="currentFragmentNumber" style="text-align: left; padding: 15px; border: 2px solid #4CAF50; border-radius: 8px;">
 Номер текущего фрагмента:
 <input type="number" id="currentFragmentNumber" min="1" style="width: 100%; margin-top: 10px; border: 1px solid #ddd; border-radius: 4px;">
-<small style="display: block; margin-top: 5px; color: #666;" id="fragmentRangeInfo">Доступно фрагментов: 0</small>
+<small style="display: block; margin-top: 5px;" id="fragmentRangeInfo">Доступно фрагментов: 0</small>
 </label>
 <label for="themeSelect" style="text-align: left; padding: 15px; border: 2px solid #4CAF50; border-radius:8px;">
 Тема интерфейса:
@@ -249,6 +297,14 @@ background: #ffebee;
 <option value="light">Светлая</option>
 <option value="dark">Тёмная (жёлтая подсветка)</option>
 <option value="dark2">Тёмная тема 2 (очень тёмный фон)</option>
+</select>
+</label>
+<label for="audioStreamSelect" style="text-align: left; padding: 15px; border: 2px solid #4CAF50; border-radius: 8px;">
+Аудиопоток для озвучки (Chromium):
+<select id="audioStreamSelect" style="width: 100%; margin-top: 10px; border: 1px solid #ddd; border-radius: 4px;">
+<option value="default">По умолчанию (без перехвата)</option>
+<option value="audionode">AudioNode</option>
+<option value="audiodestination">AudioDestination</option>
 </select>
 </label>
 </div>
@@ -269,6 +325,8 @@ background: #ffebee;
 <li>Регулировка скорости и громкости</li>
 <li>Навигация по фрагментам</li>
 <li>Подсветка текущего фрагмента</li>
+<li>Экран настроек использует цвета выбранной темы для высокого контраста</li>
+<li>Маршрутизация аудиопотока озвучки (только Chromium): AudioNode, AudioDestination или без перехвата</li>
 <li>Встроенный словарь замен, активный по умолчанию: «**» и «`» заменяются на пробел в озвучиваемом тексте</li>
 <li>Поддержка пользовательского словаря замен; загруженный внешний словарь полностью заменяет встроенный</li>
 <li>Управление с клавиатуры</li>
@@ -276,6 +334,14 @@ background: #ffebee;
 <li>Автоматическое сохранение позиции при выходе в меню, закрытии приложения и закрытии вкладки: начиная с третьего фрагмента, если номер фрагмента изменился с последнего сохранения или сохранённой позиции ещё нет</li>
 <li>Ограничение размера файла текста и файла словаря: 10 мегабайт, проверка выполняется до чтения файла</li>
 <li>Автоматический переход в полноэкранный режим браузера при новом старте озвучки нажатием кнопки «Пуск/Пауза» или одиночным касанием центра экрана, а также при скрытии панели управления</li>
+</ul>
+<p><strong>Аудиопоток для озвучки (только Chromium):</strong></p>
+<ul>
+<li><strong>По умолчанию</strong> — звук идёт обычным путём, без перехвата.</li>
+<li><strong>AudioNode</strong> — аудио синтезатора подключается к узлу Web Audio, доступному как MediaStream.</li>
+<li><strong>AudioDestination</strong> — вывод синтезатора направляется в MediaStream; звук также слышен через динамики.</li>
+<li>В других браузерах (Firefox, Safari) настройка игнорируется.</li>
+<li>Выбор действует для новых фраз в текущей вкладке; после перезагрузки страницы настройку нужно активировать повторным нажатием «Применить».</li>
 </ul>
 <p><strong>Горячие клавиши:</strong></p>
 <ul>
@@ -378,7 +444,8 @@ const settings = {
 voiceURI: selectedVoiceURI,
 fragment: minFragmentLength,
 mainFragment: mainFragmentLength,
-theme: themeSelect.value
+theme: themeSelect.value,
+audioStream: audioStreamMode
 };
 Storage.set('settings', settings);
 updateStatus('Настройки сохранены', 'info');
@@ -398,6 +465,8 @@ themeSelect.value = s.theme;
 themeSelect.value = 'auto';
 }
 document.documentElement.setAttribute('data-theme', themeSelect.value);
+if (s.audioStream !== undefined) audioStreamMode = s.audioStream;
+audioStreamSelect.value = audioStreamMode;
 volumeSlider.value = currentVolume;
 volumeValue.textContent = Math.round(currentVolume * 100) + '%';
 updateTextFontSize();
@@ -539,6 +608,40 @@ let singleTapTimer = null;
 let singleTapZone = null;
 let statusSequence = 0;
 let preparedTextContent = null;
+// Аудиопоток для озвучки (только Chromium)
+let audioStreamMode = 'default';
+let audioCtx = null;
+let audioStreamDest = null;
+let audioStreamPlayedToSpeakers = false;
+function ensureAudioContext() {
+if (!audioCtx) {
+audioCtx = new AudioContext();
+audioStreamDest = audioCtx.createMediaStreamDestination();
+}
+if (audioCtx.state === 'suspended') {
+audioCtx.resume().catch(() => {});
+}
+return audioStreamDest;
+}
+function applyAudioRouting(utterance) {
+if (audioStreamMode === 'default') return;
+try {
+const dest = ensureAudioContext();
+if (audioStreamMode === 'audionode') {
+if (utterance.audioNode) {
+utterance.audioNode.connect(dest);
+}
+} else if (audioStreamMode === 'audiodestination') {
+utterance.audioDestination = dest;
+if (!audioStreamPlayedToSpeakers) {
+dest.connect(audioCtx.destination);
+audioStreamPlayedToSpeakers = true;
+}
+}
+} catch (e) {
+console.warn('Маршрутизация аудио:', e);
+}
+}
 if (!window.speechSynthesis) {
 document.getElementById('noTTSMessage').classList.remove('hidden');
 }
@@ -721,6 +824,7 @@ utterance.lang = this.getLang() || navigator.language || 'ru-RU';
 utterance.rate = this.getRate();
 utterance.volume = this.getVolume();
 utterance.pitch = 1.0;
+applyAudioRouting(utterance);
 const rate = utterance.rate || 1.0;
 const length = text.length;
 const cps = CONFIG.WATCHDOG_CPS_DEFAULT;
@@ -1215,6 +1319,7 @@ const settingsScreen = document.getElementById('settingsScreen');
 const mainFragmentLengthInput = document.getElementById('mainFragmentLength');
 const currentFragmentNumberInput = document.getElementById('currentFragmentNumber');
 const fragmentRangeInfo = document.getElementById('fragmentRangeInfo');
+const audioStreamSelect = document.getElementById('audioStreamSelect');
 function initAccessibility() {
 document.getElementById('speedDown').setAttribute('aria-label', 'Уменьшить скорость речи. Клавиши: запятая, меньше');
 document.getElementById('speedUp').setAttribute('aria-label', 'Увеличить скорость речи. Клавиши: точка, больше');
@@ -2495,6 +2600,11 @@ updateTextDisplay();
 }
 updateStatus(`Позиция изменена на фрагмент ${player.currentFragmentIndex + 1}`, 'info');
 }
+}
+audioStreamMode = audioStreamSelect.value;
+if (audioStreamMode !== 'default') {
+try { ensureAudioContext(); }
+catch (e) { updateStatus('Аудиопоток недоступен: ' + (e.message || 'ошибка'), 'warning'); }
 }
 saveAllSettings();
 updateStatus(`Настройки применены: мин.фрагмент — ${minFragmentLength}, окно поиска — ${mainFragmentLength}`, 'info');
