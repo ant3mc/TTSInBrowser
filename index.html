@@ -55,13 +55,13 @@ padding-top: 0 !important;
 .text-container { flex: 1; overflow: auto; padding: 10px; background: #fafafa; overflow-anchor: none; }
 #textContent { line-height: 1.6; max-width: 100%; white-space: pre-wrap; overflow-wrap: break-word; hyphens: auto; min-height: 100%; touch-action: manipulation; }
 #textInput { width: 100%; height: 100%; border: none; outline: none; line-height: 1.6; padding: 20px; background: #fafafa; resize: none; font-family: Arial, sans-serif; color: #333; }
-.modal { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.3); z-index: 1001; max-width: none; width: 90%; }
+.modal { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.3); z-index: 1003; max-width: none; width: 90%; }
 .modal h2 { margin-bottom: 20px; text-align: center; }
 .modal-content { max-height: 400px; overflow-y: auto; margin-bottom: 20px; width: 100%; box-sizing: border-box; }
 .close-btn, .action-btn { padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; display: block; margin: 0 auto; outline: none; }
 .close-btn { background: #4CAF50; color: white; } .close-btn:hover { background: #45a049; }
 .action-btn--danger { background: #d32f2f; color: white; margin-top: 10px; } .action-btn--danger:hover { background: #b71c1c; }
-.overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; }
+.overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1002; }
 .status { margin: 10px 0 0 0; padding: 10px; border-radius: 4px; background: #e8f5e8; width: 100%; box-sizing: border-box; }
 .status.error { background: #ffebee; color: #d32f2f; } .status.warning { background: #fff3e0; color: #e65100; }
 select, input[type="number"], input[type="range"] { outline: none; width: 100%; padding: 10px; margin-bottom: 20px; }
@@ -135,12 +135,34 @@ html[data-theme="dark2"] .menu-item { background: #2a2a2a; color: #e0e0e0; borde
 html[data-theme="dark2"] .speed-control,
 html[data-theme="dark2"] .font-size-control { background: #1e1e1e; border-color: #444; }
 html[data-theme="dark2"] .control-btn { background: #2a2a2a; color: #e0e0e0; border-color: #444; }
-html[data-theme="dark2"] .status.error { background: #3e2723; color: #ff8a80; }
-html[data-theme="dark2"] .status.warning { background: #3e2f0b; color: #ffb74d; }
-html[data-theme="dark2"] .status:not(.error):not(.warning) { background: #1b5e20; color: #a5d6a7; }
+html[data-theme="dark2"] .status.error,
+html[data-theme="dark3"] .status.error { background: #3e2723; color: #ff8a80; }
+html[data-theme="dark2"] .status.warning,
+html[data-theme="dark3"] .status.warning { background: #3e2f0b; color: #ffb74d; }
+html[data-theme="dark2"] .status:not(.error):not(.warning),
+html[data-theme="dark3"] .status:not(.error):not(.warning) { background: #1b5e20; color: #a5d6a7; }
 html[data-theme="dark2"] .current-fragment {
 background: #2E2A00 !important;
 color: #FFF2CC !important;
+forced-color-adjust: none !important;
+padding: 2px 4px;
+border-radius: 3px;
+font-weight: bold;
+}
+html[data-theme="dark3"] body,
+html[data-theme="dark3"] #textInput,
+html[data-theme="dark3"] .text-container { background: #000; color: #e0e0e0; }
+html[data-theme="dark3"] #startScreen,
+html[data-theme="dark3"] .modal,
+html[data-theme="dark3"] .control-row { background: #000; }
+html[data-theme="dark3"] .start-title { color: #f0f0f0; }
+html[data-theme="dark3"] .menu-item { background: #000; color: #e0e0e0; border-color: #4CAF50; }
+html[data-theme="dark3"] .speed-control,
+html[data-theme="dark3"] .font-size-control { background: #000; border-color: #444; }
+html[data-theme="dark3"] .control-btn { background: #000; color: #e0e0e0; border-color: #444; }
+html[data-theme="dark3"] .current-fragment {
+background: #2a2a2a !important;
+color: #fff !important;
 forced-color-adjust: none !important;
 padding: 2px 4px;
 border-radius: 3px;
@@ -154,51 +176,60 @@ border-radius: 3px;
 }
 /* Настройки: подключение к темам для высокого контраста */
 html[data-theme="light"] #settingsScreen {
-    background: white;
-    color: #333;
+background: white;
+color: #333;
 }
 html[data-theme="light"] #settingsScreen input,
 html[data-theme="light"] #settingsScreen select {
-    background: white;
-    color: #333;
-    border-color: #ddd;
+background: white;
+color: #333;
+border-color: #ddd;
 }
 html[data-theme="light"] #settingsScreen small {
-    color: #666;
+color: #666;
 }
-
 @media (prefers-color-scheme: dark) {
-    #settingsScreen {
-        background: #2a2a2a;
-        color: #e0e0e0;
-    }
-    #settingsScreen input,
-    #settingsScreen select {
-        background: #1e1e1e;
-        color: #e0e0e0;
-        border-color: #444;
-    }
-    #settingsScreen small {
-        color: #aaa;
-    }
+#settingsScreen {
+background: #2a2a2a;
+color: #e0e0e0;
 }
-
+#settingsScreen input,
+#settingsScreen select {
+background: #1e1e1e;
+color: #e0e0e0;
+border-color: #444;
+}
+#settingsScreen small {
+color: #aaa;
+}
+}
 html[data-theme="dark"] #settingsScreen,
 html[data-theme="dark2"] #settingsScreen {
-    background: #2a2a2a;
-    color: #e0e0e0;
+background: #2a2a2a;
+color: #e0e0e0;
 }
 html[data-theme="dark"] #settingsScreen input,
 html[data-theme="dark"] #settingsScreen select,
 html[data-theme="dark2"] #settingsScreen input,
 html[data-theme="dark2"] #settingsScreen select {
-    background: #1e1e1e;
-    color: #e0e0e0;
-    border-color: #444;
+background: #1e1e1e;
+color: #e0e0e0;
+border-color: #444;
+}
+html[data-theme="dark3"] #settingsScreen {
+background: #000;
+color: #e0e0e0;
+}
+html[data-theme="dark3"] #settingsScreen input,
+html[data-theme="dark3"] #settingsScreen select {
+background: #000;
+color: #e0e0e0;
+border-color: #444;
 }
 html[data-theme="dark"] #settingsScreen small,
-html[data-theme="dark2"] #settingsScreen small {
-    color: #aaa;
+html[data-theme="dark2"] #settingsScreen small,
+html[data-theme="dark3"] #settingsScreen small {
+color: #aaa;
 }
 #textContent.has-focus {
 outline: none !important;
@@ -237,7 +268,6 @@ background: #ffebee;
 <button id="menuVoice" class="menu-item">Выбор голоса</button>
 <button id="menuOpenFile" class="menu-item">Открыть файл</button>
 <button id="menuTextInput" class="menu-item">Ввод текста</button>
-<button id="menuLoadDict" class="menu-item">Загрузить словарь замен</button>
 <button id="menuSettings" class="menu-item">Настройки</button>
 <button id="menuExit" class="menu-item">Выход</button>
 </div>
@@ -297,8 +327,15 @@ background: #ffebee;
 <option value="light">Светлая</option>
 <option value="dark">Тёмная (жёлтая подсветка)</option>
 <option value="dark2">Тёмная тема 2 (очень тёмный фон)</option>
+<option value="dark3">Тёмная тема 3 (полностью чёрный фон)</option>
 </select>
 </label>
+<label for="lineHeightSlider" style="text-align: left; padding: 15px; border: 2px solid #4CAF50; border-radius: 8px;">
+Межстрочное расстояние (от 1.2 до 1.8):
+<input type="range" id="lineHeightSlider" min="1.2" max="1.8" step="0.1" style="width: 100%; margin-top: 10px;">
+<span id="lineHeightValue" style="display: block; text-align: center; margin-top: 5px;"></span>
+</label>
+<button id="menuLoadDict" class="menu-item" tabindex="0">Загрузить словарь замен</button>
 </div>
 <div style="display: flex; gap: 10px; justify-content: center; margin-top: auto; padding-top: 20px;">
 <button class="menu-item" id="applySettingsBtn" tabindex="0">Применить</button>
@@ -318,6 +355,10 @@ background: #ffebee;
 <li>Навигация по фрагментам</li>
 <li>Подсветка текущего фрагмента</li>
 <li>Экран настроек использует цвета выбранной темы для высокого контраста</li>
+<li>Третья тёмная тема: полностью чёрный фон, тёмно-серое выделение с белым текстом</li>
+<li>Межстрочное расстояние от 1.2 до 1.8, сохраняется в настройках</li>
+<li>Кнопка загрузки словаря замен находится в настройках</li>
+<li>Новый или заменённый текст всегда озвучивается с первого фрагмента; сохранённая позиция восстанавливается только для файлов</li>
 <li>Встроенный словарь замен, активный по умолчанию: «**» и «`» заменяются на пробел в озвучиваемом тексте</li>
 <li>Поддержка пользовательского словаря замен; загруженный внешний словарь полностью заменяет встроенный</li>
 <li>Управление с клавиатуры</li>
@@ -427,7 +468,8 @@ const settings = {
 voiceURI: selectedVoiceURI,
 fragment: minFragmentLength,
 mainFragment: mainFragmentLength,
-theme: themeSelect.value
+theme: themeSelect.value,
+lineHeight: currentLineHeight
 };
 Storage.set('settings', settings);
 updateStatus('Настройки сохранены', 'info');
@@ -447,6 +489,14 @@ themeSelect.value = s.theme;
 themeSelect.value = 'auto';
 }
 document.documentElement.setAttribute('data-theme', themeSelect.value);
+if (s.lineHeight !== undefined) {
+const lh = parseFloat(s.lineHeight);
+if (!isNaN(lh)) {
+currentLineHeight = Math.max(1.2, Math.min(1.8, Math.round(lh * 10) / 10));
+}
+}
+lineHeightSlider.value = currentLineHeight;
+lineHeightValue.textContent = currentLineHeight.toFixed(1);
 volumeSlider.value = currentVolume;
 volumeValue.textContent = Math.round(currentVolume * 100) + '%';
 updateTextFontSize();
@@ -564,6 +614,7 @@ let voices = [];
 let currentSpeed = 1.0;
 let currentVolume = 1.0;
 let currentFontSize = 32;
+let currentLineHeight = 1.6;
 let rawText = '';
 let fragments = [];
 let selectedVoiceURI = null;
@@ -979,9 +1030,9 @@ this.lastMainIndexForSub = -1;
 this.currentSubIndex = 0;
 this.userScrolled = false;
 this.backupWarningShownForFragment = -1;
-if (this.currentFragmentIndex >= list.length) {
+// Новый текст всегда читается с первого фрагмента.
+// Сохранённая позиция файла восстанавливается отдельным вызовом seek.
 this.currentFragmentIndex = 0;
-}
 this.emit('fragmentchange', this.currentFragmentIndex);
 }
 hasNext() {
@@ -1259,6 +1310,8 @@ const menuToggleBtn = document.getElementById('menuToggle');
 const resumeTextBtn = document.getElementById('resumeText');
 const volumeSlider = document.getElementById('volumeSlider');
 const volumeValue = document.getElementById('volumeValue');
+const lineHeightSlider = document.getElementById('lineHeightSlider');
+const lineHeightValue = document.getElementById('lineHeightValue');
 const themeSelect = document.getElementById('themeSelect');
 const settingsScreen = document.getElementById('settingsScreen');
 const mainFragmentLengthInput = document.getElementById('mainFragmentLength');
@@ -1331,6 +1384,8 @@ function updateTextFontSize() {
 const size = currentFontSize + 'px';
 textContent.style.fontSize = size;
 textInput.style.fontSize = size;
+textContent.style.lineHeight = String(currentLineHeight);
+textInput.style.lineHeight = String(currentLineHeight);
 document.getElementById('fontValue').textContent = size;
 }
 function adjustVolume(delta) {
@@ -1371,7 +1426,7 @@ const container = textContent.parentElement;
 if (!container) return;
 let lineHeight = parseFloat(getComputedStyle(textContent).lineHeight);
 if (!lineHeight || isNaN(lineHeight)) {
-lineHeight = currentFontSize * 1.6;
+lineHeight = currentFontSize * currentLineHeight;
 }
 container.scrollTop += direction * lineHeight;
 player.userScrolled = true;
@@ -1475,7 +1530,7 @@ lines.push('');
 }
 flush();
 let result = lines.join('\n');
-result = result.replace(/\n{3,}/g, '\n').trim();
+result = result.replace(/\n{3,}/g, '\n\n').trim();
 return result;
 }
 function navigateSubFragment(direction) {
@@ -2013,7 +2068,7 @@ return text
 .replace(/\r\n/g, '\n')
 .replace(/\r/g, '\n')
 .replace(/\v/g, '\n')
-.replace(/\n{3,}/g, '\n');
+.replace(/\n{3,}/g, '\n\n');
 }
 function splitIntoFragments(text) {
 if (!text || typeof text !== 'string') return [];
@@ -2653,6 +2708,13 @@ volumeSlider.addEventListener('input', (e) => {
 currentVolume = parseFloat(e.target.value);
 volumeValue.textContent = Math.round(currentVolume * 100) + '%';
 updateStatus(`Громкость: ${Math.round(currentVolume * 100)}%`, 'info');
+});
+lineHeightSlider.addEventListener('input', (e) => {
+currentLineHeight = parseFloat(e.target.value);
+lineHeightValue.textContent = currentLineHeight.toFixed(1);
+updateTextFontSize();
+scheduleScrollToCurrent();
+updateStatus(`Межстрочное расстояние: ${currentLineHeight.toFixed(1)}`, 'info');
 });
 themeSelect.addEventListener('change', (e) => {
 document.documentElement.setAttribute('data-theme', e.target.value);
