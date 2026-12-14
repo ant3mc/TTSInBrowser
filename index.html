@@ -126,7 +126,7 @@ font-weight: bold;
 }
 html[data-theme="dark2"] body,
 html[data-theme="dark2"] #textInput,
-html[data-theme="dark2"] .text-container { background: #1e1e1e; color: #e0e0e0; }
+html[data-theme="dark2"] .text-container { background: #000; color: #e0e0e0; }
 html[data-theme="dark2"] #startScreen,
 html[data-theme="dark2"] .modal,
 html[data-theme="dark2"] .control-row { background: #2a2a2a; }
@@ -142,7 +142,7 @@ html[data-theme="dark3"] .status.warning { background: #3e2f0b; color: #ffb74d; 
 html[data-theme="dark2"] .status:not(.error):not(.warning),
 html[data-theme="dark3"] .status:not(.error):not(.warning) { background: #1b5e20; color: #a5d6a7; }
 html[data-theme="dark2"] .current-fragment {
-background: #2E2A00 !important;
+background: #000 !important;
 color: #FFF2CC !important;
 forced-color-adjust: none !important;
 padding: 2px 4px;
@@ -330,6 +330,13 @@ background: #ffebee;
 <option value="dark3">Тёмная тема 3 (полностью чёрный фон)</option>
 </select>
 </label>
+<label for="textAlignSelect" style="text-align: left; padding: 15px; border: 2px solid #4CAF50; border-radius:8px;">
+Выравнивание текста для чтения:
+<select id="textAlignSelect" style="width: 100%; margin-top: 10px; border: 1px solid #ddd; border-radius: 4px;">
+<option value="left">По левому краю</option>
+<option value="center">По центру</option>
+</select>
+</label>
 <label for="lineHeightSlider" style="text-align: left; padding: 15px; border: 2px solid #4CAF50; border-radius: 8px;">
 Межстрочное расстояние (от 1.2 до 1.8):
 <input type="range" id="lineHeightSlider" min="1.2" max="1.8" step="0.1" style="width: 100%; margin-top: 10px;">
@@ -469,7 +476,8 @@ voiceURI: selectedVoiceURI,
 fragment: minFragmentLength,
 mainFragment: mainFragmentLength,
 theme: themeSelect.value,
-lineHeight: currentLineHeight
+lineHeight: currentLineHeight,
+textAlign: currentTextAlign
 };
 Storage.set('settings', settings);
 updateStatus('Настройки сохранены', 'info');
@@ -497,9 +505,16 @@ currentLineHeight = Math.max(1.2, Math.min(1.8, Math.round(lh * 10) / 10));
 }
 lineHeightSlider.value = currentLineHeight;
 lineHeightValue.textContent = currentLineHeight.toFixed(1);
+if (s.textAlign === 'center') {
+currentTextAlign = 'center';
+} else {
+currentTextAlign = 'left';
+}
+textAlignSelect.value = currentTextAlign;
 volumeSlider.value = currentVolume;
 volumeValue.textContent = Math.round(currentVolume * 100) + '%';
 updateTextFontSize();
+updateTextAlignment();
 updateStatus('Настройки загружены', 'info');
 }
 const POSITION_HISTORY_KEY = 'tts_position_history';
@@ -615,6 +630,7 @@ let currentSpeed = 1.0;
 let currentVolume = 1.0;
 let currentFontSize = 32;
 let currentLineHeight = 1.6;
+let currentTextAlign = 'left';
 let rawText = '';
 let fragments = [];
 let selectedVoiceURI = null;
@@ -1313,6 +1329,7 @@ const volumeValue = document.getElementById('volumeValue');
 const lineHeightSlider = document.getElementById('lineHeightSlider');
 const lineHeightValue = document.getElementById('lineHeightValue');
 const themeSelect = document.getElementById('themeSelect');
+const textAlignSelect = document.getElementById('textAlignSelect');
 const settingsScreen = document.getElementById('settingsScreen');
 const mainFragmentLengthInput = document.getElementById('mainFragmentLength');
 const currentFragmentNumberInput = document.getElementById('currentFragmentNumber');
@@ -1387,6 +1404,11 @@ textInput.style.fontSize = size;
 textContent.style.lineHeight = String(currentLineHeight);
 textInput.style.lineHeight = String(currentLineHeight);
 document.getElementById('fontValue').textContent = size;
+updateTextAlignment();
+}
+function updateTextAlignment() {
+textContent.style.textAlign = currentTextAlign;
+textInput.style.textAlign = 'left';
 }
 function adjustVolume(delta) {
 const minH = CONFIG.MIN_VOLUME * 10;
@@ -2582,6 +2604,7 @@ fragmentRangeInfo.textContent = `Доступно фрагментов: ${player
 currentFragmentNumberInput.value = 1;
 fragmentRangeInfo.textContent = "Нет загруженного текста";
 }
+textAlignSelect.value = currentTextAlign;
 document.getElementById('applySettingsBtn').focus();
 }
 function hideSettings() {
@@ -2603,6 +2626,12 @@ if (!isNaN(value)) {
 mainFragmentLength = Math.max(10, Math.min(990, Math.floor(value / 10) * 10));
 }
 }
+if (textAlignSelect.value === 'center') {
+currentTextAlign = 'center';
+} else {
+currentTextAlign = 'left';
+}
+updateTextAlignment();
 const newNumber = parseInt(currentFragmentNumberInput.value);
 if (!isNaN(newNumber) && player.fragments.length > 0) {
 let adjustedNumber = newNumber;
