@@ -231,6 +231,10 @@ html[data-theme="dark2"] #settingsScreen small,
 html[data-theme="dark3"] #settingsScreen small {
 color: #aaa;
 }
+/* Режимы одного экрана настроек: «Настройки» и «Отображение» */
+#settingsScreen[data-mode="display"] .start-menu > label:not([data-d]),
+#settingsScreen[data-mode="display"] .start-menu > .menu-item,
+#settingsScreen[data-mode="settings"] .start-menu > label[data-d] { display: none !important; }
 #textContent.has-focus {
 outline: none !important;
 box-shadow: 0 0 0 6px #4CAF50, 0 0 0 6px rgba(76, 175, 80, 0.3) !important;
@@ -269,6 +273,7 @@ background: #ffebee;
 <button id="menuOpenFile" class="menu-item">Открыть файл</button>
 <button id="menuTextInput" class="menu-item">Ввод текста</button>
 <button id="menuSettings" class="menu-item">Настройки</button>
+<button id="menuDisplay" class="menu-item">Отображение</button>
 <button id="menuExit" class="menu-item">Выход</button>
 </div>
 </div>
@@ -320,27 +325,36 @@ background: #ffebee;
 <input type="number" id="currentFragmentNumber" min="1" style="width: 100%; margin-top: 10px; border: 1px solid #ddd; border-radius: 4px;">
 <small style="display: block; margin-top: 5px;" id="fragmentRangeInfo">Доступно фрагментов: 0</small>
 </label>
-<label for="themeSelect" style="text-align: left; padding: 15px; border: 2px solid #4CAF50; border-radius:8px;">
+<label for="themeSelect" data-d style="text-align: left; padding: 15px; border: 2px solid #4CAF50; border-radius:8px;">
 Тема интерфейса:
 <select id="themeSelect" style="width: 100%; margin-top: 10px; border: 1px solid #ddd; border-radius: 4px;">
 <option value="auto">Системная (по умолчанию)</option>
 <option value="light">Светлая</option>
-<option value="dark">Тёмная (жёлтая подсветка)</option>
 <option value="dark2">Тёмная тема 2 (очень тёмный фон)</option>
 <option value="dark3">Тёмная тема 3 (полностью чёрный фон)</option>
+<option value="dark">Тёмная (жёлтая подсветка)</option>
 </select>
 </label>
-<label for="textAlignSelect" style="text-align: left; padding: 15px; border: 2px solid #4CAF50; border-radius:8px;">
+<label for="textAlignSelect" data-d style="text-align: left; padding: 15px; border: 2px solid #4CAF50; border-radius:8px;">
 Выравнивание текста для чтения:
 <select id="textAlignSelect" style="width: 100%; margin-top: 10px; border: 1px solid #ddd; border-radius: 4px;">
 <option value="left">По левому краю</option>
 <option value="center">По центру</option>
 </select>
 </label>
-<label for="lineHeightSlider" style="text-align: left; padding: 15px; border: 2px solid #4CAF50; border-radius: 8px;">
+<label for="lineHeightSlider" data-d style="text-align: left; padding: 15px; border: 2px solid #4CAF50; border-radius: 8px;">
 Межстрочное расстояние (от 1.2 до 1.8):
 <input type="range" id="lineHeightSlider" min="1.2" max="1.8" step="0.1" style="width: 100%; margin-top: 10px;">
 <span id="lineHeightValue" style="display: block; text-align: center; margin-top: 5px;"></span>
+</label>
+<label for="fontFamilySelect" data-d style="text-align: left; padding: 15px; border: 2px solid #4CAF50; border-radius: 8px;">
+Шрифт текста для чтения:
+<select id="fontFamilySelect" style="width: 100%; margin-top: 10px; border: 1px solid #ddd; border-radius: 4px;">
+<option value="sans-serif">Без засечек (sans-serif)</option>
+<option value="system-ui">Системный (system-ui)</option>
+<option value="serif">С засечками (serif)</option>
+<option value="monospace">Моноширинный (monospace)</option>
+</select>
 </label>
 <button id="menuLoadDict" class="menu-item" tabindex="0">Загрузить словарь замен</button>
 </div>
@@ -358,12 +372,6 @@ background: #ffebee;
 <p>Поддерживает форматы: TXT, MD, HTML</p>
 <p>Функции:</p>
 <ul>
-<li>Регулировка скорости и громкости</li>
-<li>Навигация по фрагментам</li>
-<li>Подсветка текущего фрагмента</li>
-<li>Экран настроек использует цвета выбранной темы для высокого контраста</li>
-<li>Третья тёмная тема: полностью чёрный фон, тёмно-серое выделение с белым текстом</li>
-<li>Межстрочное расстояние от 1.2 до 1.8, сохраняется в настройках</li>
 <li>Кнопка загрузки словаря замен находится в настройках</li>
 <li>Новый или заменённый текст всегда озвучивается с первого фрагмента; сохранённая позиция восстанавливается только для файлов</li>
 <li>Встроенный словарь замен, активный по умолчанию: «**» и «`» заменяются на пробел в озвучиваемом тексте</li>
@@ -477,7 +485,8 @@ fragment: minFragmentLength,
 mainFragment: mainFragmentLength,
 theme: themeSelect.value,
 lineHeight: currentLineHeight,
-textAlign: currentTextAlign
+textAlign: currentTextAlign,
+fontFamily: currentFontFamily
 };
 Storage.set('settings', settings);
 updateStatus('Настройки сохранены', 'info');
@@ -511,6 +520,11 @@ currentTextAlign = 'center';
 currentTextAlign = 'left';
 }
 textAlignSelect.value = currentTextAlign;
+if (s.fontFamily !== undefined && FONT_FAMILY_STACKS[s.fontFamily]) {
+currentFontFamily = s.fontFamily;
+}
+fontFamilySelect.value = currentFontFamily;
+updateTextFontFamily();
 volumeSlider.value = currentVolume;
 volumeValue.textContent = Math.round(currentVolume * 100) + '%';
 updateTextFontSize();
@@ -618,6 +632,12 @@ WATCHDOG_START_TIMEOUT_MS: 15000,
 MAX_FILE_SIZE_BYTES: 10 * 1024 * 1024,
 AUTO_SAVE_MIN_FRAGMENT_NUMBER: 3
 };
+const FONT_FAMILY_STACKS = {
+'sans-serif': 'Arial, sans-serif',
+'system-ui': 'system-ui, sans-serif',
+'serif': 'serif',
+'monospace': 'monospace'
+};
 function getMaxFileSizeMB() {
 return Math.round(CONFIG.MAX_FILE_SIZE_BYTES / (1024 * 1024));
 }
@@ -631,6 +651,7 @@ let currentVolume = 1.0;
 let currentFontSize = 32;
 let currentLineHeight = 1.6;
 let currentTextAlign = 'left';
+let currentFontFamily = 'sans-serif';
 let rawText = '';
 let fragments = [];
 let selectedVoiceURI = null;
@@ -1330,6 +1351,7 @@ const lineHeightSlider = document.getElementById('lineHeightSlider');
 const lineHeightValue = document.getElementById('lineHeightValue');
 const themeSelect = document.getElementById('themeSelect');
 const textAlignSelect = document.getElementById('textAlignSelect');
+const fontFamilySelect = document.getElementById('fontFamilySelect');
 const settingsScreen = document.getElementById('settingsScreen');
 const mainFragmentLengthInput = document.getElementById('mainFragmentLength');
 const currentFragmentNumberInput = document.getElementById('currentFragmentNumber');
@@ -1410,6 +1432,11 @@ function updateTextAlignment() {
 textContent.style.textAlign = currentTextAlign;
 textInput.style.textAlign = 'left';
 }
+function updateTextFontFamily() {
+const stack = FONT_FAMILY_STACKS[currentFontFamily] || FONT_FAMILY_STACKS['sans-serif'];
+textContent.style.fontFamily = stack;
+textInput.style.fontFamily = stack;
+}
 function adjustVolume(delta) {
 const minH = CONFIG.MIN_VOLUME * 10;
 const maxH = CONFIG.MAX_VOLUME * 10;
@@ -1441,6 +1468,30 @@ updateTextFontSize();
 updateStatus(`Размер шрифта: ${currentFontSize} пикселей`, 'info');
 scheduleScrollToCurrent();
 }
+}
+// Единая точка запуска/паузы: кнопка Play, Alt+K, K и пробел на тексте.
+// Полноэкранный режим запрашивается только при экранном клике (fromScreen).
+function togglePlayback(fromScreen = false) {
+if (player.isPlaying) { player.pause(); return; }
+if (currentMode === 'text') {
+const t = textInput.value.trim();
+if (t !== preparedTextContent) {
+rawText = t;
+fragments = splitIntoFragments(rawText);
+player.setFragments(fragments);
+preparedTextContent = t;
+}
+if (!textInput.classList.contains('hidden')) {
+textInput.classList.add('hidden');
+textContent.classList.remove('hidden');
+updateTextDisplay();
+textContent.focus({ preventScroll: true });
+}
+}
+if (player.fragments.length === 0) { updateStatus('Нет текста для чтения', 'error'); return; }
+if (player.currentFragmentIndex >= player.fragments.length) player.seek(0);
+if (fromScreen && window.speechSynthesis) requestFullscreenForPlayback();
+player.play();
 }
 function scrollTextByLine(direction) {
 if (textContent.classList.contains('hidden')) return;
@@ -1485,6 +1536,7 @@ document.getElementById('fontLarger').addEventListener('click', () => {
 adjustFontSize(+1);
 });
 updateTextFontSize();
+updateTextFontFamily();
 function handleMenuKeypress(event, callback) {
 if (event.key === ' ' || event.key === 'Enter') {
 event.preventDefault();
@@ -1629,7 +1681,7 @@ toggleControlPanel();
 return;
 case 'KeyK':
 event.preventDefault();
-if (player.isPlaying) player.pause(); else player.play();
+togglePlayback();
 return;
 case 'ArrowLeft':
 event.preventDefault();
@@ -1675,12 +1727,15 @@ if (event.target.tagName === 'TEXTAREA' || event.target.tagName === 'INPUT') ret
 switch (event.code) {
 case 'KeyK':
 event.preventDefault();
-if (player.isPlaying) player.pause(); else player.play();
+togglePlayback();
 return;
 case 'Space':
-if (event.target === textContent) {
+if (event.target === textContent ||
+(event.target === document.body &&
+!mainInterface.classList.contains('hidden') &&
+settingsScreen.classList.contains('hidden'))) {
 event.preventDefault();
-if (player.isPlaying) player.pause(); else player.play();
+togglePlayback();
 }
 return;
 case 'Escape':
@@ -2456,38 +2511,7 @@ player.prevSub();
 nextSubFragmentBtn.addEventListener('click', () => {
 player.nextSub();
 });
-playPauseBtn.addEventListener('click', (event) => {
-const isScreenClick = event.detail > 0;
-if (player.isPlaying) {
-player.pause();
-} else {
-if (currentMode === 'text') {
-const currentText = textInput.value.trim();
-if (currentText !== preparedTextContent) {
-rawText = currentText;
-fragments = splitIntoFragments(rawText);
-player.setFragments(fragments);
-preparedTextContent = currentText;
-}
-}
-if (player.fragments.length === 0) {
-updateStatus('Нет текста для чтения', 'error');
-return;
-}
-if (player.currentFragmentIndex >= player.fragments.length) {
-player.seek(0);
-}
-if (currentMode === 'text' && document.activeElement !== textInput) {
-textInput.classList.add('hidden');
-textContent.classList.remove('hidden');
-updateTextDisplay();
-}
-if (isScreenClick && player.fragments.length > 0 && window.speechSynthesis) {
-requestFullscreenForPlayback();
-}
-player.play();
-}
-});
+playPauseBtn.addEventListener('click', (event) => togglePlayback(event.detail > 0));
 function loadVoicesForModal() {
 voices = controller.getVoices();
 voiceSelect.innerHTML = '';
@@ -2590,10 +2614,13 @@ updateStatus('Внимание: время озвучки превысило р�
 }
 });
 menuToggleBtn.addEventListener('click', showStartScreen);
-function showSettings() {
+function showSettings(mode) {
+if (typeof mode !== 'string') mode = 'settings';
 if (player.isPlaying) {
 player.pause();
 }
+settingsScreen.dataset.mode = mode;
+settingsScreen.querySelector('.start-title').textContent = mode === 'display' ? 'Отображение' : 'Настройки';
 startScreen.classList.add('hidden');
 mainInterface.classList.add('hidden');
 settingsScreen.classList.remove('hidden');
@@ -2605,6 +2632,7 @@ currentFragmentNumberInput.value = 1;
 fragmentRangeInfo.textContent = "Нет загруженного текста";
 }
 textAlignSelect.value = currentTextAlign;
+fontFamilySelect.value = currentFontFamily;
 document.getElementById('applySettingsBtn').focus();
 }
 function hideSettings() {
@@ -2632,6 +2660,11 @@ currentTextAlign = 'center';
 currentTextAlign = 'left';
 }
 updateTextAlignment();
+if (FONT_FAMILY_STACKS[fontFamilySelect.value]) {
+currentFontFamily = fontFamilySelect.value;
+}
+updateTextFontFamily();
+scheduleScrollToCurrent();
 const newNumber = parseInt(currentFragmentNumberInput.value);
 if (!isNaN(newNumber) && player.fragments.length > 0) {
 let adjustedNumber = newNumber;
@@ -2705,6 +2738,7 @@ document.getElementById('menuOpenFile').addEventListener('click', openFile);
 document.getElementById('menuTextInput').addEventListener('click', startTextInput);
 document.getElementById('menuLoadDict').addEventListener('click', loadDictionary);
 document.getElementById('menuSettings').addEventListener('click', showSettings);
+document.getElementById('menuDisplay').addEventListener('click', () => showSettings('display'));
 document.getElementById('menuExit').addEventListener('click', closeApp);
 document.getElementById('fileInput').addEventListener('change', (e) => handleFileSelect(e.target.files[0]));
 document.getElementById('dictInput').addEventListener('change', (e) => handleDictFile(e.target.files[0]));
