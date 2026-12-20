@@ -102,9 +102,10 @@ forced-color-adjust: none !important;
 padding: 2px 4px;
 border-radius: 3px;
 }
+/* Тёмная тема 3 (жёлтая подсветка): общий фон, поле ввода и контейнер текста — полностью чёрные. */
 html[data-theme="dark"] body,
 html[data-theme="dark"] #textInput,
-html[data-theme="dark"] .text-container { background: #1e1e1e; color: #e0e0e0; }
+html[data-theme="dark"] .text-container { background: #000; color: #e0e0e0; }
 html[data-theme="dark"] #startScreen,
 html[data-theme="dark"] .modal,
 html[data-theme="dark"] .control-row { background: #2a2a2a; }
@@ -116,25 +117,27 @@ html[data-theme="dark"] .control-btn { background: #2a2a2a; color: #e0e0e0; bord
 html[data-theme="dark"] .status.error { background: #3e2723; color: #ff8a80; }
 html[data-theme="dark"] .status.warning { background: #3e2f0b; color: #ffb74d; }
 html[data-theme="dark"] .status:not(.error):not(.warning) { background: #1b5e20; color: #a5d6a7; }
+/* Подсветка текущего фрагмента: фон сепия, текст полностью чёрный. */
 html[data-theme="dark"] .current-fragment {
-background: #FFD700 !important;
+background: #EED9B7 !important;
 color: #000 !important;
 forced-color-adjust: none !important;
 padding: 2px 4px;
 border-radius: 3px;
 font-weight: bold;
 }
+/* Тёмная тема 1 (очень тёмный фон): все фоны полностью чёрные, без серого. */
 html[data-theme="dark2"] body,
 html[data-theme="dark2"] #textInput,
 html[data-theme="dark2"] .text-container { background: #000; color: #e0e0e0; }
 html[data-theme="dark2"] #startScreen,
 html[data-theme="dark2"] .modal,
-html[data-theme="dark2"] .control-row { background: #2a2a2a; }
+html[data-theme="dark2"] .control-row { background: #000; }
 html[data-theme="dark2"] .start-title { color: #f0f0f0; }
-html[data-theme="dark2"] .menu-item { background: #2a2a2a; color: #e0e0e0; border-color: #4CAF50; }
+html[data-theme="dark2"] .menu-item { background: #000; color: #e0e0e0; border-color: #4CAF50; }
 html[data-theme="dark2"] .speed-control,
-html[data-theme="dark2"] .font-size-control { background: #1e1e1e; border-color: #444; }
-html[data-theme="dark2"] .control-btn { background: #2a2a2a; color: #e0e0e0; border-color: #444; }
+html[data-theme="dark2"] .font-size-control { background: #000; border-color: #444; }
+html[data-theme="dark2"] .control-btn { background: #000; color: #e0e0e0; border-color: #444; }
 html[data-theme="dark2"] .status.error,
 html[data-theme="dark3"] .status.error { background: #3e2723; color: #ff8a80; }
 html[data-theme="dark2"] .status.warning,
@@ -203,16 +206,23 @@ border-color: #444;
 color: #aaa;
 }
 }
-html[data-theme="dark"] #settingsScreen,
-html[data-theme="dark2"] #settingsScreen {
+html[data-theme="dark"] #settingsScreen {
 background: #2a2a2a;
 color: #e0e0e0;
 }
+html[data-theme="dark2"] #settingsScreen {
+background: #000;
+color: #e0e0e0;
+}
 html[data-theme="dark"] #settingsScreen input,
-html[data-theme="dark"] #settingsScreen select,
+html[data-theme="dark"] #settingsScreen select {
+background: #1e1e1e;
+color: #e0e0e0;
+border-color: #444;
+}
 html[data-theme="dark2"] #settingsScreen input,
 html[data-theme="dark2"] #settingsScreen select {
-background: #1e1e1e;
+background: #000;
 color: #e0e0e0;
 border-color: #444;
 }
@@ -231,7 +241,7 @@ html[data-theme="dark2"] #settingsScreen small,
 html[data-theme="dark3"] #settingsScreen small {
 color: #aaa;
 }
-/* Режимы одного экрана настроек: «Настройки» и «Отображение» */
+/* Режимы одного экрана настроек: «Разное» и «Отображение» */
 #settingsScreen[data-mode="display"] .start-menu > label:not([data-d]),
 #settingsScreen[data-mode="display"] .start-menu > .menu-item,
 #settingsScreen[data-mode="settings"] .start-menu > label[data-d] { display: none !important; }
@@ -272,7 +282,7 @@ background: #ffebee;
 <button id="menuVoice" class="menu-item">Выбор голоса</button>
 <button id="menuOpenFile" class="menu-item">Открыть файл</button>
 <button id="menuTextInput" class="menu-item">Ввод текста</button>
-<button id="menuSettings" class="menu-item">Настройки</button>
+<button id="menuSettings" class="menu-item">Разное</button>
 <button id="menuDisplay" class="menu-item">Отображение</button>
 <button id="menuExit" class="menu-item">Выход</button>
 </div>
@@ -305,7 +315,7 @@ background: #ffebee;
 <div id="status" class="status hidden" aria-live="polite"></div>
 </div>
 <div id="settingsScreen" class="hidden">
-<h2 class="start-title">Настройки</h2>
+<h2 class="start-title">Разное</h2>
 <div class="start-menu" style="max-width: 600px;">
 <label for="minFragmentLength" style="text-align: left; padding: 15px; border: 2px solid #4CAF50; border-radius: 8px;">
 Минимальная длина фрагмента (от 10 до 990, шаг 10):
@@ -330,9 +340,9 @@ background: #ffebee;
 <select id="themeSelect" style="width: 100%; margin-top: 10px; border: 1px solid #ddd; border-radius: 4px;">
 <option value="auto">Системная (по умолчанию)</option>
 <option value="light">Светлая</option>
-<option value="dark2">Тёмная тема 2 (очень тёмный фон)</option>
-<option value="dark3">Тёмная тема 3 (полностью чёрный фон)</option>
-<option value="dark">Тёмная (жёлтая подсветка)</option>
+<option value="dark2">Тёмная тема 1 (очень тёмный фон)</option>
+<option value="dark3">Тёмная тема 2 (полностью чёрный фон)</option>
+<option value="dark">Тёмная тема 3 (жёлтая подсветка)</option>
 </select>
 </label>
 <label for="textAlignSelect" data-d style="text-align: left; padding: 15px; border: 2px solid #4CAF50; border-radius:8px;">
@@ -356,6 +366,15 @@ background: #ffebee;
 <option value="monospace">Моноширинный (monospace)</option>
 </select>
 </label>
+<label for="fontWeightSelect" data-d style="text-align: left; padding: 15px; border: 2px solid #4CAF50; border-radius: 8px;">
+Жирность шрифта текста для чтения:
+<select id="fontWeightSelect" style="width: 100%; margin-top: 10px; border: 1px solid #ddd; border-radius: 4px;">
+<option value="normal">Обычный</option>
+<option value="600">Полужирный</option>
+<option value="700">Жирный</option>
+</select>
+<small style="display: block; margin-top: 5px;">Применяется только к текущему фрагменту</small>
+</label>
 <button id="menuLoadDict" class="menu-item" tabindex="0">Загрузить словарь замен</button>
 </div>
 <div style="display: flex; gap: 10px; justify-content: center; margin-top: auto; padding-top: 20px;">
@@ -372,7 +391,8 @@ background: #ffebee;
 <p>Поддерживает форматы: TXT, MD, HTML</p>
 <p>Функции:</p>
 <ul>
-<li>Кнопка загрузки словаря замен находится в настройках</li>
+<li>Кнопка загрузки словаря замен находится в разделе «Разное»</li>
+<li>Жирность шрифта текущего фрагмента настраивается в разделе «Отображение»</li>
 <li>Новый или заменённый текст всегда озвучивается с первого фрагмента; сохранённая позиция восстанавливается только для файлов</li>
 <li>Встроенный словарь замен, активный по умолчанию: «**» и «`» заменяются на пробел в озвучиваемом тексте</li>
 <li>Поддержка пользовательского словаря замен; загруженный внешний словарь полностью заменяет встроенный</li>
@@ -399,7 +419,7 @@ background: #ffebee;
 <li><strong>Alt++ / Alt+-</strong>: Размер шрифта</li>
 <li><strong>Alt+F / Alt+А</strong>: Скрыть/показать панель управления</li>
 <li><strong>Tab</strong> и <strong>Shift+Tab</strong>: Навигация по элементам</li>
-<li><strong>Escape</strong>: Закрыть модальное окно, вернуться в меню или (в режиме ввода текста) переключиться в режим озвучки</li>
+<li><strong>Escape</strong>: Закрыть модальное окно или экран настроек, вернуться в меню или (в режиме ввода текста) переключиться в режим озвучки</li>
 </ul>
 <p><strong>Управление касаниями (на экране с текстом):</strong></p>
 <ul>
@@ -486,7 +506,8 @@ mainFragment: mainFragmentLength,
 theme: themeSelect.value,
 lineHeight: currentLineHeight,
 textAlign: currentTextAlign,
-fontFamily: currentFontFamily
+fontFamily: currentFontFamily,
+fontWeight: currentFontWeight
 };
 Storage.set('settings', settings);
 updateStatus('Настройки сохранены', 'info');
@@ -524,7 +545,12 @@ if (s.fontFamily !== undefined && FONT_FAMILY_STACKS[s.fontFamily]) {
 currentFontFamily = s.fontFamily;
 }
 fontFamilySelect.value = currentFontFamily;
+if (s.fontWeight !== undefined && FONT_WEIGHTS.includes(s.fontWeight)) {
+currentFontWeight = s.fontWeight;
+}
+fontWeightSelect.value = currentFontWeight;
 updateTextFontFamily();
+updateCurrentFragmentFontWeight();
 volumeSlider.value = currentVolume;
 volumeValue.textContent = Math.round(currentVolume * 100) + '%';
 updateTextFontSize();
@@ -638,6 +664,7 @@ const FONT_FAMILY_STACKS = {
 'serif': 'serif',
 'monospace': 'monospace'
 };
+const FONT_WEIGHTS = ['normal', '600', '700'];
 function getMaxFileSizeMB() {
 return Math.round(CONFIG.MAX_FILE_SIZE_BYTES / (1024 * 1024));
 }
@@ -652,6 +679,7 @@ let currentFontSize = 32;
 let currentLineHeight = 1.6;
 let currentTextAlign = 'left';
 let currentFontFamily = 'sans-serif';
+let currentFontWeight = 'normal';
 let rawText = '';
 let fragments = [];
 let selectedVoiceURI = null;
@@ -1352,6 +1380,7 @@ const lineHeightValue = document.getElementById('lineHeightValue');
 const themeSelect = document.getElementById('themeSelect');
 const textAlignSelect = document.getElementById('textAlignSelect');
 const fontFamilySelect = document.getElementById('fontFamilySelect');
+const fontWeightSelect = document.getElementById('fontWeightSelect');
 const settingsScreen = document.getElementById('settingsScreen');
 const mainFragmentLengthInput = document.getElementById('mainFragmentLength');
 const currentFragmentNumberInput = document.getElementById('currentFragmentNumber');
@@ -1436,6 +1465,13 @@ function updateTextFontFamily() {
 const stack = FONT_FAMILY_STACKS[currentFontFamily] || FONT_FAMILY_STACKS['sans-serif'];
 textContent.style.fontFamily = stack;
 textInput.style.fontFamily = stack;
+}
+// Жирность применяется только к текущему фрагменту (подсвеченному span),
+// но не ко всему тексту и не к полю ввода.
+function updateCurrentFragmentFontWeight() {
+if (highlightedSpan) {
+highlightedSpan.style.fontWeight = currentFontWeight;
+}
 }
 function adjustVolume(delta) {
 const minH = CONFIG.MIN_VOLUME * 10;
@@ -1604,7 +1640,7 @@ lines.push('');
 }
 flush();
 let result = lines.join('\n');
-result = result.replace(/\n{3,}/g, '\n\n').trim();
+result = result.replace(/\n{3,}/g, '\n').trim();
 return result;
 }
 function navigateSubFragment(direction) {
@@ -1617,6 +1653,23 @@ player.nextSub();
 }
 document.addEventListener('keydown', function(event) {
 if (event.ctrlKey || event.metaKey) return;
+// Escape обрабатывается до проверки полей ввода:
+// сначала закрывается только открытое модальное окно,
+// затем экран настроек/отображения — из любого его поля
+// (числовые поля, ползунки, выпадающие списки), равносильно кнопке «Отмена».
+if (event.key === 'Escape') {
+const openModalEl = document.querySelector('.modal:not(.hidden)');
+if (openModalEl) {
+event.preventDefault();
+closeModal(openModalEl.id);
+return;
+}
+if (!settingsScreen.classList.contains('hidden')) {
+event.preventDefault();
+hideSettings();
+return;
+}
+}
 if (event.target.tagName === 'TEXTAREA' || event.target.tagName === 'INPUT') {
 if (event.key === 'Escape' && event.target.id === 'textInput') {
 event.preventDefault();
@@ -1640,19 +1693,6 @@ updateStatus(`Текст преобразован в ${fragments.length} фра�
 return;
 }
 if (!event.altKey) return;
-}
-const openModalEl = document.querySelector('.modal:not(.hidden)');
-if (openModalEl) {
-if (event.key === 'Escape') {
-event.preventDefault();
-closeModal(openModalEl.id);
-return;
-}
-}
-if (event.key === 'Escape' && !settingsScreen.classList.contains('hidden')) {
-event.preventDefault();
-hideSettings();
-return;
 }
 if (event.key === 'Escape') {
 const controls = document.querySelector('.control-row');
@@ -2145,7 +2185,7 @@ return text
 .replace(/\r\n/g, '\n')
 .replace(/\r/g, '\n')
 .replace(/\v/g, '\n')
-.replace(/\n{3,}/g, '\n\n');
+.replace(/\n{3,}/g, '\n');
 }
 function splitIntoFragments(text) {
 if (!text || typeof text !== 'string') return [];
@@ -2374,10 +2414,12 @@ if (changed) {
 if (highlightedSpan) {
 highlightedSpan.classList.remove('current-fragment');
 highlightedSpan.removeAttribute('aria-current');
+highlightedSpan.style.fontWeight = '';
 }
 if (current) {
 current.classList.add('current-fragment');
 current.setAttribute('aria-current', 'location');
+current.style.fontWeight = currentFontWeight;
 }
 highlightedSpan = current;
 }
@@ -2620,7 +2662,7 @@ if (player.isPlaying) {
 player.pause();
 }
 settingsScreen.dataset.mode = mode;
-settingsScreen.querySelector('.start-title').textContent = mode === 'display' ? 'Отображение' : 'Настройки';
+settingsScreen.querySelector('.start-title').textContent = mode === 'display' ? 'Отображение' : 'Разное';
 startScreen.classList.add('hidden');
 mainInterface.classList.add('hidden');
 settingsScreen.classList.remove('hidden');
@@ -2633,6 +2675,7 @@ fragmentRangeInfo.textContent = "Нет загруженного текста";
 }
 textAlignSelect.value = currentTextAlign;
 fontFamilySelect.value = currentFontFamily;
+fontWeightSelect.value = currentFontWeight;
 document.getElementById('applySettingsBtn').focus();
 }
 function hideSettings() {
@@ -2664,6 +2707,10 @@ if (FONT_FAMILY_STACKS[fontFamilySelect.value]) {
 currentFontFamily = fontFamilySelect.value;
 }
 updateTextFontFamily();
+if (FONT_WEIGHTS.includes(fontWeightSelect.value)) {
+currentFontWeight = fontWeightSelect.value;
+}
+updateCurrentFragmentFontWeight();
 scheduleScrollToCurrent();
 const newNumber = parseInt(currentFragmentNumberInput.value);
 if (!isNaN(newNumber) && player.fragments.length > 0) {
