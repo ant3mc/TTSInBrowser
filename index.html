@@ -271,7 +271,7 @@ border-radius: 8px;
 background: #ffebee;
 }
 /* Режим «Выделять только слово»: вид подсветки фрагмента гасится, слово рисуется через Highlight API.
-   Правило стоит после всех тем: при равной специфичности побеждает последнее. */
+Правило стоит после всех тем: при равной специфичности побеждает последнее. */
 html[data-word] .current-fragment {
 background: none !important;
 color: inherit !important;
@@ -421,6 +421,7 @@ html[data-theme="dark3"] { --hl-bg: #2a2a2a; --hl-fg: #fff; }
 <li>Сетевые голоса, в том числе Google, границ слов не передают: с ними подсветка и прокрутка остаются по фрагментам. Для работы по словам выберите локальный голос, например Ирина. Память об этом хранится только до перезагрузки страницы</li>
 <li>При навигации по субфрагментам подсветка и прокрутка по словам отключаются, подсветка фрагмента сохраняется</li>
 <li>Новый или заменённый текст всегда озвучивается с первого фрагмента; сохранённая позиция восстанавливается только для файлов</li>
+<li>Выход из режима ввода клавишей Escape без изменения текста сохраняет текущую позицию и не прерывает озвучку</li>
 <li>Встроенный словарь замен, активный по умолчанию: «**» и «`» заменяются на пробел в озвучиваемом тексте</li>
 <li>Поддержка пользовательского словаря замен; загруженный внешний словарь полностью заменяет встроенный</li>
 <li>Управление с клавиатуры</li>
@@ -1687,7 +1688,7 @@ lines.push('');
 }
 flush();
 let result = lines.join('\n');
-result = result.replace(/\n{3,}/g, '\n').trim();
+result = result.replace(/\n{3,}/g, '\n\n').trim();
 return result;
 }
 function navigateSubFragment(direction) {
@@ -1723,6 +1724,14 @@ event.preventDefault();
 const text = textInput.value.trim();
 if (text === '') {
 showStartScreen();
+} else if (text === preparedTextContent && player.fragments.length > 0) {
+// Текст не изменился: фрагменты, позиция и текущая озвучка сохраняются.
+// Пересоздание фрагментов сбросило бы номер на первый, поэтому оно пропускается.
+textInput.classList.add('hidden');
+textContent.classList.remove('hidden');
+updateTextDisplay();
+textContent.focus({ preventScroll: true });
+scheduleScrollToCurrent();
 } else {
 rawText = text;
 fragments = splitIntoFragments(rawText);
@@ -1740,14 +1749,6 @@ updateStatus(`Текст преобразован в ${fragments.length} фра�
 return;
 }
 if (!event.altKey) return;
-}
-if (event.key === 'Escape') {
-const controls = document.querySelector('.control-row');
-if (controls.classList.contains('hidden') && !mainInterface.classList.contains('hidden')) {
-event.preventDefault();
-toggleControlPanel();
-return;
-}
 }
 if (event.altKey) {
 const key = event.key.toLowerCase();
@@ -2259,7 +2260,7 @@ return text
 .replace(/\r\n/g, '\n')
 .replace(/\r/g, '\n')
 .replace(/\v/g, '\n')
-.replace(/\n{3,}/g, '\n');
+.replace(/\n{3,}/g, '\n\n');
 }
 function splitIntoFragments(text) {
 if (!text || typeof text !== 'string') return [];
@@ -2417,6 +2418,19 @@ updateStatus('Ошибка чтения файла: ' + error.message, 'error');
 reader.onerror = () => updateStatus('Ошибка при чтении файла', 'error');
 reader.readAsText(file, 'UTF-8');
 }
+// Общая функция выравнивания диапазона по верху контейнера.
+// topOffset — отступ сверху (паддинг подсветки фрагмента или WORD_SCROLL_MARGIN).
+// Проверки ручной прокрутки и подавления перемотки остаются в вызывающих функциях.
+function alignRangeToTop(range, topOffset) {
+const box = textContent.parentElement;
+if (!box || !box.clientHeight) return false;
+const target = box.scrollTop
++ range.getBoundingClientRect().top
+- box.getBoundingClientRect().top
+- topOffset;
+box.scrollTop = Math.max(0, Math.min(target, box.scrollHeight - box.clientHeight));
+return true;
+}
 function scrollCurrentFragmentIntoView() {
 const box = textContent.parentElement;
 const span = textContent.querySelector('.current-fragment');
@@ -2433,12 +2447,7 @@ range.selectNodeContents(span);
 }
 // Range даёт верх текста без паддинга подсветки — компенсируем его.
 const pad = parseFloat(getComputedStyle(span).paddingTop) || 0;
-const target = box.scrollTop
-+ range.getBoundingClientRect().top
-- box.getBoundingClientRect().top
-- pad;
-box.scrollTop = Math.max(0, Math.min(target, box.scrollHeight - box.clientHeight));
-return true;
+return alignRangeToTop(range, pad);
 }
 let scrollRaf = 0;
 let rewindScrollSuppressed = false;
@@ -2480,8 +2489,10 @@ if (!r.height) return;
 const b = box.getBoundingClientRect();
 const margin = CONFIG.WORD_SCROLL_MARGIN;
 if (r.bottom > b.top + box.clientHeight) {
-box.scrollTop += r.bottom - b.top - box.clientHeight + margin;
+// Слово ушло ниже экрана: выравниваем его по верху с отступом.
+alignRangeToTop(range, margin);
 } else if (r.top < b.top) {
+// Слово выше экрана: прежняя минимальная прокрутка.
 box.scrollTop += r.top - b.top - margin;
 }
 }
