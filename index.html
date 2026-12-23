@@ -124,7 +124,6 @@ color: #000 !important;
 forced-color-adjust: none !important;
 padding: 2px 4px;
 border-radius: 3px;
-font-weight: bold;
 }
 /* Тёмная тема 1 (очень тёмный фон): все фоны полностью чёрные, без серого. */
 html[data-theme="dark2"] body,
@@ -150,7 +149,6 @@ color: #FFF2CC !important;
 forced-color-adjust: none !important;
 padding: 2px 4px;
 border-radius: 3px;
-font-weight: bold;
 }
 html[data-theme="dark3"] body,
 html[data-theme="dark3"] #textInput,
@@ -169,7 +167,6 @@ color: #fff !important;
 forced-color-adjust: none !important;
 padding: 2px 4px;
 border-radius: 3px;
-font-weight: bold;
 }
 html[data-theme="auto"] .current-fragment {
 background: Highlight !important;
@@ -370,12 +367,12 @@ html[data-theme="dark3"] { --hl-bg: #2a2a2a; --hl-fg: #fff; }
 <option value="center">По центру</option>
 </select>
 </label>
-<label for="lineHeightSlider" data-d style="text-align: left; padding: 15px; border: 2px solid #4CAF50; border-radius: 8px;">
+<label for="lineHeightSlider" data-d style="text-align: left; padding: 15px; border: 2px solid #4CAF50; border-radius:8px;">
 Межстрочное расстояние (от 1.2 до 1.8):
 <input type="range" id="lineHeightSlider" min="1.2" max="1.8" step="0.1" style="width: 100%; margin-top: 10px;">
 <span id="lineHeightValue" style="display: block; text-align: center; margin-top: 5px;"></span>
 </label>
-<label for="fontFamilySelect" data-d style="text-align: left; padding: 15px; border: 2px solid #4CAF50; border-radius: 8px;">
+<label for="fontFamilySelect" data-d style="text-align: left; padding: 15px; border: 2px solid #4CAF50; border-radius:8px;">
 Шрифт текста для чтения:
 <select id="fontFamilySelect" style="width: 100%; margin-top: 10px; border: 1px solid #ddd; border-radius: 4px;">
 <option value="sans-serif">Без засечек (sans-serif)</option>
@@ -384,12 +381,12 @@ html[data-theme="dark3"] { --hl-bg: #2a2a2a; --hl-fg: #fff; }
 <option value="monospace">Моноширинный (monospace)</option>
 </select>
 </label>
-<label for="fontWeightSelect" data-d style="text-align: left; padding: 15px; border: 2px solid #4CAF50; border-radius: 8px;">
+<label for="fontWeightSelect" data-d style="text-align: left; padding: 15px; border: 2px solid #4CAF50; border-radius:8px;">
 Жирность шрифта текста для чтения:
 <select id="fontWeightSelect" style="width: 100%; margin-top: 10px; border: 1px solid #ddd; border-radius: 4px;">
-<option value="normal">Обычный</option>
-<option value="600">Полужирный</option>
-<option value="700">Жирный</option>
+<option value="400">400 — обычный</option>
+<option value="500">500 — средний</option>
+<option value="600">600 — полужирный</option>
 </select>
 <small style="display: block; margin-top: 5px;">Применяется только к текущему фрагменту</small>
 </label>
@@ -415,11 +412,13 @@ html[data-theme="dark3"] { --hl-bg: #2a2a2a; --hl-fg: #fff; }
 <p>Функции:</p>
 <ul>
 <li>Кнопка загрузки словаря замен находится в разделе «Разное»</li>
-<li>Жирность шрифта текущего фрагмента настраивается в разделе «Отображение»</li>
+<li>Жирность шрифта текущего фрагмента настраивается в разделе «Отображение»: 400, 500 или 600. Промежуточные значения видны только на шрифтах с такими начертаниями, например на системном</li>
 <li>Флажок «Выделять только слово» в разделе «Отображение»: подсвечивается одно озвучиваемое слово вместо всего фрагмента</li>
 <li>Прокрутка к озвучиваемому слову работает и при выключенном флажке подсветки, если голос передаёт границы слов</li>
 <li>Сетевые голоса, в том числе Google, границ слов не передают: с ними подсветка и прокрутка остаются по фрагментам. Для работы по словам выберите локальный голос, например Ирина. Память об этом хранится только до перезагрузки страницы</li>
 <li>При навигации по субфрагментам подсветка и прокрутка по словам отключаются, подсветка фрагмента сохраняется</li>
+<li>Разделители субфрагментов: точка, точка с запятой, двоеточие, вопросительный и восклицательный знаки, многоточие, пустая строка и табуляция. Время вида 12:30 и адреса ссылок тоже режутся по двоеточию</li>
+<li>Запуск озвучки с любого фрагмента: двойное касание или двойной клик в верхней либо нижней средней трети экрана — озвучка начинается с фрагмента под точкой второго касания</li>
 <li>Новый или заменённый текст всегда озвучивается с первого фрагмента; сохранённая позиция восстанавливается только для файлов</li>
 <li>Выход из режима ввода клавишей Escape без изменения текста сохраняет текущую позицию и не прерывает озвучку</li>
 <li>Встроенный словарь замен, активный по умолчанию: «**» и «`» заменяются на пробел в озвучиваемом тексте</li>
@@ -428,7 +427,7 @@ html[data-theme="dark3"] { --hl-bg: #2a2a2a; --hl-fg: #fff; }
 <li>Сохранение позиции для последних 20 файлов</li>
 <li>Автоматическое сохранение позиции при выходе в меню, закрытии приложения и закрытии вкладки: начиная с третьего фрагмента, если номер фрагмента изменился с последнего сохранения или сохранённой позиции ещё нет</li>
 <li>Ограничение размера файла текста и файла словаря: 10 мегабайт, проверка выполняется до чтения файла</li>
-<li>Автоматический переход в полноэкранный режим браузера при новом старте озвучки нажатием кнопки «Пуск/Пауза» или одиночным касанием центра экрана, а также при скрытии панели управления</li>
+<li>Автоматический переход в полноэкранный режим браузера при новом старте озвучки нажатием кнопки «Пуск/Пауза», одиночным касанием центра экрана или двойным касанием верхней либо нижней средней трети, а также при скрытии панели управления</li>
 </ul>
 <p><strong>Горячие клавиши:</strong></p>
 <ul>
@@ -449,17 +448,20 @@ html[data-theme="dark3"] { --hl-bg: #2a2a2a; --hl-fg: #fff; }
 <li><strong>Tab</strong> и <strong>Shift+Tab</strong>: Навигация по элементам</li>
 <li><strong>Escape</strong>: Закрыть модальное окно или экран настроек, вернуться в меню или (в режиме ввода текста) переключиться в режим озвучки</li>
 </ul>
-<p><strong>Управление касаниями (на экране с текстом):</strong></p>
+<p><strong>Управление касаниями и мышью (на экране с текстом):</strong></p>
 <ul>
-<li><strong>Одиночное касание в центр экрана</strong> — пауза / возобновление воспроизведения. При запуске воспроизведения также запрашивается полноэкранный режим браузера.</li>
-<li><strong>Двойное касание в центр экрана</strong> — скрыть / показать панель управления. При скрытии запрашивается полноэкранный режим.</li>
-<li><strong>Одиночное касание слева / справа</strong> — прокрутка текста на страницу вверх / вниз (ручная прокрутка отключает авто-центрирование до смены основного фрагмента).</li>
-<li><strong>Двойное касание слева / справа</strong> — предыдущий / следующий фрагмент.</li>
-<li>Работает только средняя треть экрана по высоте; касания у самых краёв слева и справа игнорируются. Двойное касание засчитывается только в той же зоне, где было первое.</li>
+<li><strong>Одиночное касание в центре экрана</strong> (средняя треть по ширине и средняя треть по высоте) — пауза / возобновление воспроизведения. При запуске воспроизведения также запрашивается полноэкранный режим браузера.</li>
+<li><strong>Двойное касание в центре экрана</strong> — скрыть / показать панель управления. При скрытии запрашивается полноэкранный режим.</li>
+<li><strong>Одиночное касание слева / справа в средней трети по высоте</strong> — прокрутка текста на страницу вверх / вниз (ручная прокрутка отключает авто-центрирование до смены основного фрагмента).</li>
+<li><strong>Двойное касание слева / справа в средней трети по высоте</strong> — предыдущий / следующий фрагмент.</li>
+<li><strong>Одиночное касание в верхнем левом или верхнем правом углу</strong> (левая либо правая треть по ширине, верхняя треть по высоте) — перемотка на один субфрагмент назад или вперёд, как клавиши J и L. Двойное касание в том же углу даёт один такой же шаг. Первое касание угла создаёт субфрагменты и начинает с первого.</li>
+<li><strong>Двойное касание в верхней или нижней средней трети</strong> (средняя треть по ширине) — запуск озвучки с фрагмента под точкой второго касания, с начала этого фрагмента. Одиночное касание там ничего не делает.</li>
+<li>Нижние углы экрана и узкие полосы у самых краёв слева и справа жесты не обрабатывают. Двойное касание засчитывается только в той же зоне, где было первое; третий тап подряд игнорируется. Смещение пальца или мыши более чем на 10 пикселей означает жест, а не тап.</li>
+<li>Мышь работает так же, как касания пальцем; при двойном клике слово под курсором не выделяется. Выделение текста длинным нажатием на сенсорном экране сохраняется.</li>
 </ul>
 <p><strong>Полноэкранный режим браузера:</strong></p>
 <ul>
-<li>При запуске воспроизведения экранной кнопкой «Пуск/Пауза» или одиночным касанием центра экрана, если страница ещё не находится в полноэкранном режиме, браузер запрашивает полноэкранный режим. Это относится и к возобновлению после паузы, и к скрытию панели управления (двойное касание центра или Alt+F).</li>
+<li>При запуске воспроизведения экранной кнопкой «Пуск/Пауза», одиночным касанием центра экрана или двойным касанием верхней либо нижней средней трети, если страница ещё не находится в полноэкранном режиме, браузер запрашивает полноэкранный режим. Это относится и к возобновлению после паузы, и к скрытию панели управления (двойное касание центра или Alt+F).</li>
 <li>Запуск с клавиатуры (пробел, K, Alt+K) полноэкранный режим не инициирует.</li>
 </ul>
 <p><strong>Важно для мобильных устройств:</strong></p>
@@ -646,8 +648,6 @@ updateStatus('Не удалось сохранить позиции', 'error');
 }
 // Автосохранение позиции: только для файлов, начиная с третьего фрагмента,
 // и только если сохранённой позиции ещё нет либо номер фрагмента изменился.
-// При пороге от третьего фрагмента возврат нуля из loadPositionForFile
-// однозначно означает «сохранять», поэтому отдельный помощник не нужен.
 function autoSavePositionOnExit(silent = false) {
 if (currentMode !== 'file') return false;
 if (player.fragments.length === 0) return false;
@@ -697,7 +697,7 @@ const FONT_FAMILY_STACKS = {
 'serif': 'serif',
 'monospace': 'monospace'
 };
-const FONT_WEIGHTS = ['normal', '600', '700'];
+const FONT_WEIGHTS = ['400', '500', '600'];
 function getMaxFileSizeMB() {
 return Math.round(CONFIG.MAX_FILE_SIZE_BYTES / (1024 * 1024));
 }
@@ -712,7 +712,7 @@ let currentFontSize = 32;
 let currentLineHeight = 1.6;
 let currentTextAlign = 'left';
 let currentFontFamily = 'sans-serif';
-let currentFontWeight = 'normal';
+let currentFontWeight = '400';
 let currentHighlightOnlyWord = false;
 let rawText = '';
 let fragments = [];
@@ -734,8 +734,6 @@ let minFragmentLength = CONFIG.DEFAULT_MIN_FRAGMENT_LENGTH;
 let mainFragmentLength = CONFIG.DEFAULT_MAIN_FRAGMENT_LENGTH;
 let statusClearTimeout = null;
 let announceTimer = null;
-let singleTapTimer = null;
-let singleTapZone = null;
 let statusSequence = 0;
 let preparedTextContent = null;
 if (!window.speechSynthesis) {
@@ -1703,8 +1701,7 @@ document.addEventListener('keydown', function(event) {
 if (event.ctrlKey || event.metaKey) return;
 // Escape обрабатывается до проверки полей ввода:
 // сначала закрывается только открытое модальное окно,
-// затем экран настроек/отображения — из любого его поля
-// (числовые поля, ползунки, выпадающие списки), равносильно кнопке «Отмена».
+// затем экран настроек/отображения — из любого его поля.
 if (event.key === 'Escape') {
 const openModalEl = document.querySelector('.modal:not(.hidden)');
 if (openModalEl) {
@@ -1726,7 +1723,6 @@ if (text === '') {
 showStartScreen();
 } else if (text === preparedTextContent && player.fragments.length > 0) {
 // Текст не изменился: фрагменты, позиция и текущая озвучка сохраняются.
-// Пересоздание фрагментов сбросило бы номер на первый, поэтому оно пропускается.
 textInput.classList.add('hidden');
 textContent.classList.remove('hidden');
 updateTextDisplay();
@@ -1880,8 +1876,6 @@ return;
 }
 });
 // Единый обработчик отпускания клавиш перемотки.
-// Если при удержании был установлен флаг подавления прокрутки,
-// сбрасываем его и вызываем отложенную прокрутку один раз.
 document.addEventListener('keyup', function(event) {
 if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
 if (rewindScrollSuppressed) {
@@ -1890,61 +1884,202 @@ scheduleScrollToCurrent();
 }
 }
 });
+// ─── Жесты по тексту: события указателя ───────────────────────────────
+// Зоны: center, left, right (средняя треть по высоте),
+// center-top и center-bottom (средняя треть по ширине, верхняя/нижняя треть),
+// tl и tr (верхние углы: левая/правая треть по ширине, верхняя треть по высоте).
 function getTapZone(clientX, clientY) {
 const width = window.innerWidth;
 const height = window.innerHeight;
-if (clientY < height / 3 || clientY > 2 * height / 3) return null;
 const edge = Math.min(16, width * 0.02);
 if (clientX < edge || clientX > width - edge) return null;
-if (clientX < width / 3) return 'left';
-if (clientX > 2 * width / 3) return 'right';
+const midX = clientX >= width / 3 && clientX <= 2 * width / 3;
+const midY = clientY >= height / 3 && clientY <= 2 * height / 3;
+if (clientY < height / 3 && !midX) return clientX < width / 3 ? 'tl' : 'tr';
+if (midX) {
+if (clientY < height / 3) return 'center-top';
+if (clientY > 2 * height / 3) return 'center-bottom';
 return 'center';
 }
-function handleTextTap(event) {
+if (!midY) return null;
+return clientX < width / 3 ? 'left' : 'right';
+}
+// Фрагмент под точкой: стандартная caretPositionFromPoint, затем caretRangeFromPoint.
+function getFragmentAtPoint(clientX, clientY) {
+let node = null;
+if (typeof document.caretPositionFromPoint === 'function') {
+const pos = document.caretPositionFromPoint(clientX, clientY);
+if (pos) {
+node = pos.offsetNode;
+if (node && node.nodeType !== Node.TEXT_NODE && pos.offset < node.childNodes.length) {
+node = node.childNodes[pos.offset];
+}
+}
+} else if (typeof document.caretRangeFromPoint === 'function') {
+const range = document.caretRangeFromPoint(clientX, clientY);
+if (range) {
+node = range.startContainer;
+if (node && node.nodeType !== Node.TEXT_NODE && range.startOffset < node.childNodes.length) {
+node = node.childNodes[range.startOffset];
+}
+}
+}
+if (!node) return null;
+const el = node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement;
+if (!el || typeof el.closest !== 'function') return null;
+const span = el.closest('span[data-index]');
+if (!span || !textContent.contains(span)) return null;
+const index = parseInt(span.dataset.index, 10);
+return isNaN(index) ? null : index;
+}
+// Запуск озвучки с фрагмента. Полноэкранный режим запрашивается синхронно:
+// функция вызывается прямо из обработчика pointerup.
+function playFromFragment(fragmentIndex) {
+if (player.fragments.length === 0) return;
+if (fragmentIndex === null || fragmentIndex < 0 || fragmentIndex >= player.fragments.length) return;
+if (window.speechSynthesis) requestFullscreenForPlayback();
+player.seek(fragmentIndex);
+if (!player.isPlaying) player.play();
+}
+const TAP_MOVE_TOLERANCE = 10;
+const SYNTHETIC_CLICK_GUARD_MS = 700;
+let tapPress = null;          // незавершённое касание: id, координаты, зона, признак второго
+let tapPending = null;        // ожидание одиночного действия: зона, время, таймер
+let tapSuppressUntil = 0;     // окно подавления после двойного действия или сброса серии
+let lastPointerTapTime = 0;   // защита искусственного клика диктора от дублирования
+function runSingleTapAction(zone) {
+if (zone === 'center') {
+if (player.isPlaying) player.pause(); else player.play();
+} else if (zone === 'left') {
+scrollTextByPage(-1);
+} else if (zone === 'right') {
+scrollTextByPage(1);
+} else if (zone === 'tl') {
+navigateSubFragment('prev');
+} else if (zone === 'tr') {
+navigateSubFragment('next');
+}
+}
+function runDoubleTapAction(zone, clientX, clientY) {
+if (zone === 'center') {
+toggleControlPanel();
+} else if (zone === 'left') {
+player.prevFragment();
+} else if (zone === 'right') {
+player.nextFragment();
+} else if (zone === 'tl') {
+navigateSubFragment('prev');
+} else if (zone === 'tr') {
+navigateSubFragment('next');
+} else if (zone === 'center-top' || zone === 'center-bottom') {
+const index = getFragmentAtPoint(clientX, clientY);
+if (index !== null) playFromFragment(index);
+}
+}
+function clearPendingTap() {
+if (tapPending && tapPending.timer) {
+clearTimeout(tapPending.timer);
+tapPending.timer = null;
+}
+tapPending = null;
+}
+function flushPendingTap() {
+if (!tapPending) return;
+const zone = tapPending.zone;
+clearPendingTap();
+runSingleTapAction(zone);
+}
+function handleTapPointerDown(event) {
 if (textContent.classList.contains('hidden')) return;
+if (event.pointerType === 'mouse' && event.button !== 0) return;
+lastPointerTapTime = Date.now();
 const zone = getTapZone(event.clientX, event.clientY);
-if (!zone) return;
-event.preventDefault();
-if (event.detail === 2) {
-if (singleTapZone === zone) {
-if (singleTapTimer) {
-clearTimeout(singleTapTimer);
-singleTapTimer = null;
+// Касание вне зон на состояние серии не влияет.
+if (!zone) { tapPress = null; return; }
+const isSecond = tapPending !== null;
+if (isSecond) {
+// Мышь: подавляем выделение слова двойным кликом. Тач: не трогаем,
+// иначе сломается выделение длинным нажатием.
+if (event.pointerType === 'mouse') event.preventDefault();
+if (tapPending.timer) {
+clearTimeout(tapPending.timer);
+tapPending.timer = null;
 }
-singleTapZone = null;
-if (zone === 'center') toggleControlPanel();
-else if (zone === 'left') player.prevFragment();
-else player.nextFragment();
 }
+tapPress = {
+id: event.pointerId,
+x: event.clientX,
+y: event.clientY,
+zone: zone,
+isSecond: isSecond
+};
+try { textContent.setPointerCapture(event.pointerId); } catch (e) {}
+}
+function handleTapPointerUp(event) {
+const press = tapPress;
+if (!press || press.id !== event.pointerId) return;
+tapPress = null;
+try { textContent.releasePointerCapture(event.pointerId); } catch (e) {}
+lastPointerTapTime = Date.now();
+if (event.pointerType === 'mouse' && event.button !== 0) return;
+if (textContent.classList.contains('hidden')) return;
+const now = Date.now();
+const zone = getTapZone(event.clientX, event.clientY);
+const moved = Math.hypot(event.clientX - press.x, event.clientY - press.y);
+const valid = moved <= TAP_MOVE_TOLERANCE && zone !== null && zone === press.zone;
+if (tapPending) {
+const inTime = (now - tapPending.time) <= CONFIG.DOUBLE_TAP_DELAY;
+if (valid && inTime && zone === tapPending.zone) {
+// Правило 2: двойное действие.
+clearPendingTap();
+tapSuppressUntil = now + CONFIG.DOUBLE_TAP_DELAY;
+runDoubleTapAction(zone, event.clientX, event.clientY);
 return;
 }
-if (event.detail !== 1) return;
-if (singleTapTimer) {
-clearTimeout(singleTapTimer);
-singleTapTimer = null;
-if (singleTapZone === zone) {
-singleTapZone = null;
+// Правило 3: другая зона, сдвиг или поздно — одиночное действие первого,
+// сам тап не выполняется и ожидающим не становится.
+flushPendingTap();
+tapSuppressUntil = now + CONFIG.DOUBLE_TAP_DELAY;
 return;
 }
-}
-// Запрос полноэкранного режима требует transient activation (действия пользователя).
-// Поэтому вызываем его синхронно на первом касании, а не внутри setTimeout,
-// иначе некоторые браузеры могут отклонить запрос.
+if (!valid) return;
+// Правило 4: третий тап подряд игнорируется.
+if (now < tapSuppressUntil) return;
+// Правило 1: отложенное одиночное действие.
+// Полноэкранный режим — синхронно в pointerup, не внутри setTimeout.
 if (zone === 'center' && !player.isPlaying && player.fragments.length > 0 && window.speechSynthesis) {
 requestFullscreenForPlayback();
 }
-singleTapZone = zone;
-singleTapTimer = setTimeout(() => {
-singleTapTimer = null;
-if (zone === 'center') {
-if (player.isPlaying) player.pause(); else player.play();
-} else {
-scrollTextByPage(zone === 'left' ? -1 : 1);
-}
+const pending = { zone: zone, time: now, timer: null };
+pending.timer = setTimeout(() => {
+if (tapPending !== pending) return;
+tapPending = null;
+runSingleTapAction(zone);
 }, CONFIG.DOUBLE_TAP_DELAY);
+tapPending = pending;
+}
+function handleTapPointerCancel(event) {
+try { textContent.releasePointerCapture(event.pointerId); } catch (e) {}
+lastPointerTapTime = Date.now();
+if (!tapPress || tapPress.id !== event.pointerId) return;
+const wasSecond = tapPress.isSecond;
+tapPress = null;
+// Правило 5: отмена второго касания — одиночное действие первого выполняется сразу.
+if (wasSecond && tapPending) flushPendingTap();
+}
+// Искусственный клик экранного диктора (detail === 0) — пуск/пауза.
+function handleSyntheticTextClick(event) {
+if (textContent.classList.contains('hidden')) return;
+if (event.detail !== 0) return;
+if (tapPending) return;
+if (Date.now() - lastPointerTapTime < SYNTHETIC_CLICK_GUARD_MS) return;
+togglePlayback(true);
 }
 if (textContent) {
-textContent.addEventListener('click', handleTextTap);
+textContent.addEventListener('pointerdown', handleTapPointerDown);
+textContent.addEventListener('pointerup', handleTapPointerUp);
+textContent.addEventListener('pointercancel', handleTapPointerCancel);
+textContent.addEventListener('click', handleSyntheticTextClick);
 }
 function showInfo() {
 openModal('infoModal');
@@ -2063,7 +2198,6 @@ function escapeRegExp(str) {
 return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 // Карта соответствия озвученного и исходного текста: только замены, меняющие длину.
-// Элемент: [началоВОзвученном, конецВОзвученном, началоВИсходном, конецВИсходном].
 let speakMap = null;
 function applyReplacements(text) {
 speakMap = null;
@@ -2419,8 +2553,6 @@ reader.onerror = () => updateStatus('Ошибка при чтении файла
 reader.readAsText(file, 'UTF-8');
 }
 // Общая функция выравнивания диапазона по верху контейнера.
-// topOffset — отступ сверху (паддинг подсветки фрагмента или WORD_SCROLL_MARGIN).
-// Проверки ручной прокрутки и подавления перемотки остаются в вызывающих функциях.
 function alignRangeToTop(range, topOffset) {
 const box = textContent.parentElement;
 if (!box || !box.clientHeight) return false;
@@ -2465,21 +2597,28 @@ let renderedFragments = null;
 let fragmentSpans = [];
 let highlightedSpan = null;
 let scrollPending = false;
-// Подсветка слова через CSS Custom Highlight API: DOM не пересобирается,
-// строки не перекомпоновываются, выделение текста и экранный диктор не сбиваются.
+// Подсветка слова через CSS Custom Highlight API: DOM не пересобирается.
 const wordHL = window.Highlight ? new Highlight() : null;
 if (wordHL) CSS.highlights.set('tts-word', wordHL);
 const wordHighlightChk = document.getElementById('wordHighlight');
 if (!wordHL) wordHighlightChk.disabled = true;
-// Память о способности голоса передавать границы слов: только текущий сеанс, без записи на диск.
+// Память о способности голоса передавать границы слов: только текущий сеанс.
 const wordSupport = new Map();
 function voiceKey() { return selectedVoiceURI || 'default'; }
+// Режим слова включается только когда голос уже подтвердил передачу границ слов
+// и идёт воспроизведение: иначе подсветка фрагмента должна оставаться видимой.
 function clearWord() {
-document.documentElement.removeAttribute('data-word');
 if (wordHL) wordHL.clear();
+const subMode = player.subFragments && player.lastMainIndexForSub === player.currentFragmentIndex;
+const wordMode = currentHighlightOnlyWord && wordHL && player.isPlaying &&
+wordSupport.get(voiceKey()) === true && !subMode;
+if (wordMode) {
+document.documentElement.setAttribute('data-word', '');
+} else {
+document.documentElement.removeAttribute('data-word');
 }
-// Прокрутка к озвучиваемому слову выполняется всегда, когда приходят границы слов,
-// независимо от флажка подсветки. Ручная прокрутка отключает её до смены фрагмента.
+}
+// Прокрутка к озвучиваемому слову выполняется всегда, когда приходят границы слов.
 function scrollToWord(range) {
 if (player.userScrolled || rewindScrollSuppressed) return;
 const box = textContent.parentElement;
@@ -2489,10 +2628,8 @@ if (!r.height) return;
 const b = box.getBoundingClientRect();
 const margin = CONFIG.WORD_SCROLL_MARGIN;
 if (r.bottom > b.top + box.clientHeight) {
-// Слово ушло ниже экрана: выравниваем его по верху с отступом.
 alignRangeToTop(range, margin);
 } else if (r.top < b.top) {
-// Слово выше экрана: прежняя минимальная прокрутка.
 box.scrollTop += r.top - b.top - margin;
 }
 }
@@ -2545,8 +2682,7 @@ current.style.fontWeight = currentFontWeight;
 }
 highlightedSpan = current;
 }
-// Подсветка и прокрутка применяются в одном кадре: без промежуточной отрисовки со старым scrollTop.
-// Пока клавиша перемотки удерживается (флаг rewindScrollSuppressed), прокрутка пропускается.
+// Подсветка и прокрутка применяются в одном кадре.
 if (current && (rebuilt || changed || scrollPending) && !rewindScrollSuppressed) {
 cancelAnimationFrame(scrollRaf);
 scrollRaf = 0;
@@ -2583,6 +2719,7 @@ else if (c === '.' && text.startsWith('...', i)) end = i + 3;
 }
 if (end === -1 && c === '.') end = i + 1;
 if (end === -1 && c === ';') end = i + 1;
+if (end === -1 && c === ':') end = i + 1;
 if (end === -1 && (c === '?' || c === '!')) end = i + 1;
 if (end === -1 && isHWS(c)) {
 let j = i;
@@ -2611,8 +2748,7 @@ const tail = text.substring(start).trim();
 if (tail) parts.push(tail);
 return parts;
 }
-// Когда основной интерфейс скрыт (меню, настройки), элемент статуса тоже скрыт
-// и экранный диктор его не читает. Тогда сообщение дублируется в живую область.
+// Когда основной интерфейс скрыт, сообщение дублируется в живую область.
 function announceOutsideMainInterface(message) {
 const announcer = document.getElementById('globalAnnouncer');
 if (!announcer) return;
@@ -2778,8 +2914,8 @@ player.backupWarningShownForFragment = player.currentFragmentIndex;
 updateStatus('Внимание: время озвучки превысило расчётное. Воспроизведение продолжается.', 'warning');
 }
 });
-// Каждый новый фрагмент начинается с подсветки фрагмента:
-// слово подсвечивается только тогда, когда его позиция действительно известна.
+// Старт фрагмента: подсветка слова включается без вспышки фона фрагмента,
+// если голос уже подтвердил передачу границ слов.
 controller.on('start', clearWord);
 controller.on('boundary', ({ i, n, text }) => {
 wordSupport.set(voiceKey(), true);
@@ -2802,7 +2938,7 @@ document.documentElement.setAttribute('data-word', '');
 }
 scrollToWord(range);
 });
-// Способность голоса определяем по факту: фрагмент прочитан целиком, а событий границ не было.
+// Способность голоса определяем по факту: фрагмент прочитан, а границ не было.
 controller.on('end', ({ boundaries, words }) => {
 if (boundaries > 0) {
 wordSupport.set(voiceKey(), true);
@@ -2931,7 +3067,7 @@ player.on('done', () => {
 clearWord();
 updateStatus('Озвучка завершена', 'info');
 });
-// Тихое автосохранение при закрытии вкладки и при её скрытии (страховка для мобильных).
+// Тихое автосохранение при закрытии вкладки и при её скрытии.
 window.addEventListener('pagehide', () => {
 autoSavePositionOnExit(true);
 });
