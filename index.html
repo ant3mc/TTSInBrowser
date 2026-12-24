@@ -387,6 +387,7 @@ html[data-theme="dark3"] { --hl-bg: #2a2a2a; --hl-fg: #fff; }
 <option value="400">400 — обычный</option>
 <option value="500">500 — средний</option>
 <option value="600">600 — полужирный</option>
+<option value="700">700 — жирный</option>
 </select>
 <small style="display: block; margin-top: 5px;">Применяется только к текущему фрагменту</small>
 </label>
@@ -412,12 +413,12 @@ html[data-theme="dark3"] { --hl-bg: #2a2a2a; --hl-fg: #fff; }
 <p>Функции:</p>
 <ul>
 <li>Кнопка загрузки словаря замен находится в разделе «Разное»</li>
-<li>Жирность шрифта текущего фрагмента настраивается в разделе «Отображение»: 400, 500 или 600. Промежуточные значения видны только на шрифтах с такими начертаниями, например на системном</li>
+<li>Жирность шрифта текущего фрагмента настраивается в разделе «Отображение»: 400, 500, 600 или 700. Промежуточные значения видны только на шрифтах с такими начертаниями, например на системном</li>
 <li>Флажок «Выделять только слово» в разделе «Отображение»: подсвечивается одно озвучиваемое слово вместо всего фрагмента</li>
 <li>Прокрутка к озвучиваемому слову работает и при выключенном флажке подсветки, если голос передаёт границы слов</li>
 <li>Сетевые голоса, в том числе Google, границ слов не передают: с ними подсветка и прокрутка остаются по фрагментам. Для работы по словам выберите локальный голос, например Ирина. Память об этом хранится только до перезагрузки страницы</li>
-<li>При навигации по субфрагментам подсветка и прокрутка по словам отключаются, подсветка фрагмента сохраняется</li>
-<li>Разделители субфрагментов: точка, точка с запятой, двоеточие, вопросительный и восклицательный знаки, многоточие, пустая строка и табуляция. Время вида 12:30 и адреса ссылок тоже режутся по двоеточию</li>
+<li>При навигации по субфрагментам подсветка и прокрутка по словам работают так же, как при чтении фрагмента целиком</li>
+<li>Субфрагменты: разделители — точка, точка с запятой, двоеточие, вопросительный и восклицательный знаки, многоточие, запятая, пустая строка, перевод строки с пробелами и табуляция. Обычный разделитель режет, если кусок не короче 15 символов; запятая — если от предыдущего разделителя, включая пропущенные, прошло не меньше 30 символов. Точка, запятая и двоеточие между цифрами не режут: числа 3.14 и время 12:30 остаются целыми. Хвост короче 15 символов присоединяется к предыдущему куску</li>
 <li>Запуск озвучки с любого фрагмента: двойное касание или двойной клик в верхней либо нижней средней трети экрана — озвучка начинается с фрагмента под точкой второго касания</li>
 <li>Новый или заменённый текст всегда озвучивается с первого фрагмента; сохранённая позиция восстанавливается только для файлов</li>
 <li>Выход из режима ввода клавишей Escape без изменения текста сохраняет текущую позицию и не прерывает озвучку</li>
@@ -697,7 +698,7 @@ const FONT_FAMILY_STACKS = {
 'serif': 'serif',
 'monospace': 'monospace'
 };
-const FONT_WEIGHTS = ['400', '500', '600'];
+const FONT_WEIGHTS = ['400', '500', '600', '700'];
 function getMaxFileSizeMB() {
 return Math.round(CONFIG.MAX_FILE_SIZE_BYTES / (1024 * 1024));
 }
@@ -1107,6 +1108,8 @@ constructor(controller) {
 this.controller = controller;
 this.fragments = [];
 this.subFragments = null;
+// Смещения субфрагментов во фрагменте: индекс начала каждого куска.
+this.subOffsets = [];
 this.currentFragmentIndex = 0;
 this.currentSubIndex = 0;
 this.lastMainIndexForSub = -1;
@@ -1189,7 +1192,7 @@ ensureSubFragments() {
 if (this.fragments.length === 0) return false;
 if (this.lastMainIndexForSub !== this.currentFragmentIndex || this.subFragments === null) {
 const raw = this.fragments[this.currentFragmentIndex];
-const cleaned = splitIntoSubFragments(raw);
+const cleaned = splitIntoSubFragments(raw, this.subOffsets);
 if (cleaned.length === 0) {
 this.subFragments = null;
 } else {
@@ -2609,9 +2612,8 @@ function voiceKey() { return selectedVoiceURI || 'default'; }
 // и идёт воспроизведение: иначе подсветка фрагмента должна оставаться видимой.
 function clearWord() {
 if (wordHL) wordHL.clear();
-const subMode = player.subFragments && player.lastMainIndexForSub === player.currentFragmentIndex;
 const wordMode = currentHighlightOnlyWord && wordHL && player.isPlaying &&
-wordSupport.get(voiceKey()) === true && !subMode;
+wordSupport.get(voiceKey()) === true;
 if (wordMode) {
 document.documentElement.setAttribute('data-word', '');
 } else {
@@ -2693,34 +2695,45 @@ scrollPending = !scrollCurrentFragmentIntoView();
 }
 }
 }
-function splitIntoSubFragments(text) {
+// Субфрагменты: один проход, два индекса — начало куска и последний разделитель.
+// Куски не обрезаются, поэтому смещение куска во фрагменте равно индексу его начала.
+const SUB_MIN_LENGTH = 15;
+const SUB_COMMA_DISTANCE = 30;
+function splitIntoSubFragments(text, offsets = []) {
+offsets.length = 0;
 if (!text) return [];
 text = normalizeText(text);
 const len = text.length;
 const parts = [];
 let start = 0;
+let lastSep = 0;
 let i = 0;
 const HWS_RE = /[^\S\n\v\r]/;
 function isHWS(c) { return c !== undefined && HWS_RE.test(c); }
 function isLineBreak(c) { return c === '\n'; }
+function isDigit(c) { return c >= '0' && c <= '9'; }
+function betweenDigits(k) {
+return k > 0 && k + 1 < len && isDigit(text[k - 1]) && isDigit(text[k + 1]);
+}
 while (i < len) {
 const c = text[i];
 let end = -1;
+let comma = false;
+// Точка, запятая и двоеточие между цифрами разделителями не считаются:
+// числа 3.14, 1,5 и время 12:30 не режутся и не сбрасывают расстояние.
+const numeric = (c === '.' || c === ',' || c === ':') && betweenDigits(i);
+if (!numeric) {
 if (isLineBreak(c)) {
 let j = i + 1;
 while (j < len && isHWS(text[j])) j++;
-if (j < len && isLineBreak(text[j])) {
-end = j + 1;
-}
+if (j < len && isLineBreak(text[j])) end = j + 1;
 }
 if (end === -1) {
 if (c === '\u2026') end = i + 1;
 else if (c === '.' && text.startsWith('...', i)) end = i + 3;
 }
-if (end === -1 && c === '.') end = i + 1;
-if (end === -1 && c === ';') end = i + 1;
-if (end === -1 && c === ':') end = i + 1;
-if (end === -1 && (c === '?' || c === '!')) end = i + 1;
+if (end === -1 && (c === '.' || c === ';' || c === ':' || c === '?' || c === '!')) end = i + 1;
+if (end === -1 && c === ',') { end = i + 1; comma = true; }
 if (end === -1 && isHWS(c)) {
 let j = i;
 while (j < len && isHWS(text[j])) j++;
@@ -2735,17 +2748,30 @@ end = j;
 }
 }
 if (end === -1 && c === '\t') end = i + 1;
-if (end !== -1) {
-const part = text.substring(start, end).trim();
-if (part) parts.push(part);
+}
+if (end === -1) { i++; continue; }
+const enough = comma
+? (i - lastSep >= SUB_COMMA_DISTANCE)
+: (end - start >= SUB_MIN_LENGTH);
+if (enough) {
+const part = text.substring(start, end);
+if (part.trim()) { parts.push(part); offsets.push(start); }
 start = end;
+}
+// Расстояние сбрасывается на каждом разделителе, даже пропущенном.
+lastSep = i;
 i = end;
+}
+const tail = text.substring(start);
+if (tail.trim()) {
+if (parts.length > 0 && tail.length < SUB_MIN_LENGTH) {
+// Хвост присоединяется к предыдущему куску вместе с пропущенными пробелами.
+parts[parts.length - 1] = text.substring(offsets[offsets.length - 1]);
 } else {
-i++;
+parts.push(tail);
+offsets.push(start);
 }
 }
-const tail = text.substring(start).trim();
-if (tail) parts.push(tail);
 return parts;
 }
 // Когда основной интерфейс скрыт, сообщение дублируется в живую область.
@@ -2920,13 +2946,16 @@ controller.on('start', clearWord);
 controller.on('boundary', ({ i, n, text }) => {
 wordSupport.set(voiceKey(), true);
 if (!player.isPlaying) return;
-if (player.subFragments && player.lastMainIndexForSub === player.currentFragmentIndex) return;
 const end = i + (n || (text.slice(i).match(/^\S+/) || [''])[0].length);
 const span = fragmentSpans[player.currentFragmentIndex];
 const node = span && span.firstChild;
 if (!node || node.nodeType !== 3 || end <= i) return;
-const s = Math.max(0, Math.min(toOriginal(i), node.length));
-const e = Math.max(s, Math.min(toOriginal(end, true), node.length));
+// Номер символа в событии границы относится к субфрагменту:
+// смещение переводит его в координаты всего фрагмента после обратного пересчёта замен.
+const subMode = player.subFragments && player.lastMainIndexForSub === player.currentFragmentIndex;
+const off = subMode ? (player.subOffsets[player.currentSubIndex] || 0) : 0;
+const s = Math.max(0, Math.min(toOriginal(i) + off, node.length));
+const e = Math.max(s, Math.min(toOriginal(end, true) + off, node.length));
 if (e <= s) return;
 const range = new Range();
 range.setStart(node, s);
