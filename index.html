@@ -303,7 +303,7 @@ html[data-theme="dark3"] { --hl-bg: #2a2a2a; --hl-fg: #fff; }
 </div>
 </div>
 <div id="mainInterface" class="hidden">
-<div class="control-row">
+<div class="control-row hidden">
 <div class="speed-control">
 <button class="speed-btn" id="speedDown" title="Уменьшить скорость (,)" tabindex="0" aria-label="Уменьшить скорость речи. Клавиша: запятая">⏬</button>
 <span class="speed-value" id="speedValue" aria-live="polite">1.00x</span>
@@ -337,6 +337,7 @@ html[data-theme="dark3"] { --hl-bg: #2a2a2a; --hl-fg: #fff; }
 <label for="mainFragmentLength" style="text-align: left; padding: 15px; border: 2px solid #4CAF50; border-radius: 8px;">
 Длина окна поиска разделителя (от 10 до 990, шаг 10):
 <input type="number" id="mainFragmentLength" min="10" max="990" step="10" style="width: 100%; margin-top: 10px; border: 1px solid #ddd; border-radius: 4px;">
+<small style="display: block; margin-top: 5px;">Задаёт только основное окно поиска. Запасное окно фиксированное: 120 символов</small>
 </label>
 <label for="volumeSlider" style="text-align: left; padding: 15px; border: 2px solid #4CAF50; border-radius: 8px;">
 Громкость озвучки:
@@ -415,7 +416,10 @@ html[data-theme="dark3"] { --hl-bg: #2a2a2a; --hl-fg: #fff; }
 <li>Флажок «Выделять только слово» в разделе «Отображение»: подсвечивается одно озвучиваемое слово вместо всего фрагмента</li>
 <li>Прокрутка к озвучиваемому слову работает и при выключенном флажке подсветки, если голос передаёт границы слов</li>
 <li>Сетевые голоса, в том числе Google, границ слов не передают: с ними подсветка и прокрутка остаются по фрагментам. Для работы по словам выберите локальный голос, например Ирина. Память об этом хранится только до перезагрузки страницы</li>
-<li>Запуск озвучки со слова: двойное касание или двойной клик в верхней либо нижней средней трети экрана — озвучка начинается со слова под точкой второго касания и идёт до конца фрагмента, затем продолжается со следующего фрагмента. На пробеле или знаке препинания выбирается ближайшее слово. Номер фрагмента и сохранение позиции не меняются</li>
+<li>Табуляции при подготовке текста: вертикальная становится разделителем абзаца, горизонтальная — двумя пробелами. Пробелы и переносы строк сохраняются: обрезки по краям фрагментов нет, отступы после переносов остаются в начале следующего фрагмента. Пустые фрагменты не создаются</li>
+<li>Панель управления: на экране озвучки скрыта по умолчанию, в режиме ввода текста видима по умолчанию. Показать скрытую панель можно клавишами Alt+F, двойным касанием в центре экрана или клавишей Tab из области текста. В режиме ввода панель можно скрыть вручную. При возврате на экран озвучки из меню, настроек, ввода текста или загрузки файла панель снова скрыта</li>
+<li>Строка состояния не зависит от видимости панели управления: непустое сообщение видно и озвучивается всегда, пустое сообщение скрыто</li>
+<li>Запуск озвучки со слова: двойное касание или двойной клик в верхней либо нижней трети экрана по всей ширине — озвучка начинается со слова под точкой второго касания и идёт до конца фрагмента, затем продолжается со следующего фрагмента. На пробеле или знаке препинания выбирается ближайшее слово. Номер фрагмента и сохранение позиции не меняются</li>
 <li>Новый или заменённый текст всегда озвучивается с первого фрагмента; сохранённая позиция восстанавливается только для файлов</li>
 <li>Выход из режима ввода клавишей Escape без изменения текста сохраняет текущую позицию и не прерывает озвучку</li>
 <li>Встроенный словарь замен, активный по умолчанию: «**» и «`» заменяются на пробел в озвучиваемом тексте</li>
@@ -424,7 +428,7 @@ html[data-theme="dark3"] { --hl-bg: #2a2a2a; --hl-fg: #fff; }
 <li>Сохранение позиции для последних 20 файлов</li>
 <li>Автоматическое сохранение позиции при выходе в меню, закрытии приложения и закрытии вкладки: начиная с третьего фрагмента, если номер фрагмента изменился с последнего сохранения или сохранённой позиции ещё нет</li>
 <li>Ограничение размера файла текста и файла словаря: 10 мегабайт, проверка выполняется до чтения файла</li>
-<li>Автоматический переход в полноэкранный режим браузера при новом старте озвучки нажатием кнопки «Пуск/Пауза», одиночным касанием центра экрана или двойным касанием верхней либо нижней средней трети, а также при скрытии панели управления</li>
+<li>Автоматический переход в полноэкранный режим браузера при новом старте озвучки экранной кнопкой «Пуск/Пауза», одиночным касанием центра экрана, двойным касанием верхней либо нижней трети или искусственным кликом экранного диктора, а также при скрытии панели управления пользователем: Alt+F либо двойное касание в центре</li>
 </ul>
 <p><strong>Горячие клавиши:</strong></p>
 <ul>
@@ -449,14 +453,15 @@ html[data-theme="dark3"] { --hl-bg: #2a2a2a; --hl-fg: #fff; }
 <li><strong>Двойное касание в центре экрана</strong> — скрыть / показать панель управления. При скрытии запрашивается полноэкранный режим.</li>
 <li><strong>Одиночное касание слева / справа в средней трети по высоте</strong> — прокрутка текста на страницу вверх / вниз (ручная прокрутка отключает авто-центрирование до смены основного фрагмента).</li>
 <li><strong>Двойное касание слева / справа в средней трети по высоте</strong> — предыдущий / следующий фрагмент.</li>
-<li><strong>Двойное касание в верхней или нижней средней трети</strong> (средняя треть по ширине) — запуск озвучки со слова под точкой второго касания: временный фрагмент от этого слова до конца обычного фрагмента, после него идёт следующий обычный фрагмент. Одиночное касание там ничего не делает.</li>
-<li>Углы экрана и узкие полосы у самых краёв слева и справа жесты не обрабатывают. Двойное касание засчитывается только в той же зоне, где было первое; третий тап подряд игнорируется. Смещение пальца или мыши более чем на 10 пикселей означает жест, а не тап.</li>
+<li><strong>Двойное касание в верхней или нижней трети экрана</strong> (по всей ширине внутри узких краевых полос) — запуск озвучки со слова под точкой второго касания: временный фрагмент от этого слова до конца обычного фрагмента, после него идёт следующий обычный фрагмент. Одиночное касание там ничего не делает.</li>
+<li>Узкие полосы у самых краёв экрана слева и справа жесты не обрабатывают; углы вне этих полос относятся к верхней или нижней зоне. Двойное касание засчитывается только в той же зоне, где было первое; третий тап подряд игнорируется. Смещение пальца или мыши более чем на 10 пикселей означает жест, а не тап.</li>
 <li>Мышь работает так же, как касания пальцем; при двойном клике слово под курсором не выделяется. Выделение текста длинным нажатием на сенсорном экране сохраняется.</li>
 </ul>
 <p><strong>Полноэкранный режим браузера:</strong></p>
 <ul>
-<li>При запуске воспроизведения экранной кнопкой «Пуск/Пауза», одиночным касанием центра экрана или двойным касанием верхней либо нижней средней трети, если страница ещё не находится в полноэкранном режиме, браузер запрашивает полноэкранный режим. Это относится и к возобновлению после паузы, и к скрытию панели управления (двойное касание центра или Alt+F).</li>
+<li>При запуске воспроизведения экранной кнопкой «Пуск/Пауза», одиночным касанием центра экрана, двойным касанием верхней либо нижней трети или искусственным кликом экранного диктора, если страница ещё не находится в полноэкранном режиме, браузер запрашивает полноэкранный режим. Это относится и к возобновлению после паузы, и к скрытию панели управления пользователем (двойное касание центра или Alt+F).</li>
 <li>Запуск с клавиатуры (пробел, K, Alt+K) полноэкранный режим не инициирует.</li>
+<li>Программное скрытие панели при смене экранов, входе в режим ввода, входе на экран озвучки и при старте страницы полноэкранный режим не запрашивает.</li>
 </ul>
 <p><strong>Важно для мобильных устройств:</strong></p>
 <ul>
@@ -1143,6 +1148,8 @@ this.backupWarningShownForFragment = -1;
 this.userScrolled = false;
 this.emit('fragmentchange', this.currentFragmentIndex);
 }
+// В озвучку уходит тот же фрагмент, что и раньше: без обрезки пробелов,
+// с прежним смещением начала и прежними заменами словаря.
 getCurrentText() {
 let text = this.fragments[this.currentFragmentIndex] || '';
 if (this.startOffset > 0) text = text.slice(this.startOffset);
@@ -1447,7 +1454,7 @@ scheduleScrollToCurrent();
 }
 }
 // Единая точка запуска/паузы: кнопка Play, Alt+K, K и пробел на тексте.
-// Полноэкранный режим запрашивается только при экранном клике (fromScreen).
+// Полноэкранный режим запрашивается только при экранном действии (fromScreen).
 function togglePlayback(fromScreen = false) {
 if (player.isPlaying) { player.pause(); return; }
 if (currentMode === 'text') {
@@ -1461,6 +1468,8 @@ preparedTextContent = t;
 if (!textInput.classList.contains('hidden')) {
 textInput.classList.add('hidden');
 textContent.classList.remove('hidden');
+// Вход на экран озвучки из режима ввода: панель скрыта, без запроса полного экрана.
+hideControlPanel();
 updateTextDisplay();
 textContent.focus({ preventScroll: true });
 }
@@ -1488,24 +1497,39 @@ if (!container) return;
 container.scrollTop += direction * container.clientHeight;
 player.userScrolled = true;
 }
+// Переключение панели явным действием пользователя: Alt+F или двойное касание в центре.
+// Строка состояния здесь не затрагивается: её видимость зависит только от сообщения.
 function toggleControlPanel() {
 const controls = document.querySelector('.control-row');
-const status = document.getElementById('status');
 const isHidden = controls.classList.contains('hidden');
 if (isHidden) {
 controls.classList.remove('hidden');
-if (status.textContent.trim() !== '') status.classList.remove('hidden');
 if (document.activeElement === textContentEl) {
 setFocusClass();
 }
 } else {
 controls.classList.add('hidden');
-status.classList.add('hidden');
+removeFocusClasses();
+// Скрытие панели пользователем — прежнее поведение с запросом полного экрана.
 requestFullscreenForPlayback();
+}
+scheduleScrollToCurrent();
+}
+// Программная установка видимости панели при существующих переходах между экранами.
+// Полный экран не запрашивается, строка состояния не меняется.
+function setControlPanelVisible(visible) {
+const controls = document.querySelector('.control-row');
+if (!controls) return;
+if (visible) {
+controls.classList.remove('hidden');
+} else {
+controls.classList.add('hidden');
 removeFocusClasses();
 }
 scheduleScrollToCurrent();
 }
+function hideControlPanel() { setControlPanelVisible(false); }
+function showControlPanel() { setControlPanelVisible(true); }
 document.getElementById('fontSmaller').addEventListener('click', () => {
 adjustFontSize(-1);
 });
@@ -1612,6 +1636,8 @@ showStartScreen();
 // Текст не изменился: фрагменты, позиция и текущая озвучка сохраняются.
 textInput.classList.add('hidden');
 textContent.classList.remove('hidden');
+// Вход на экран озвучки: панель скрыта, полный экран не запрашивается.
+hideControlPanel();
 updateTextDisplay();
 textContent.focus({ preventScroll: true });
 scheduleScrollToCurrent();
@@ -1622,6 +1648,8 @@ player.setFragments(fragments);
 preparedTextContent = text;
 textInput.classList.add('hidden');
 textContent.classList.remove('hidden');
+// Вход на экран озвучки: панель скрыта, полный экран не запрашивается.
+hideControlPanel();
 updateTextDisplay();
 textContent.focus();
 if (player.isPlaying) {
@@ -1757,21 +1785,18 @@ scheduleScrollToCurrent();
 });
 // ─── Жесты по тексту: события указателя ───────────────────────────────
 // Зоны: center, left, right (средняя треть по высоте),
-// center-top и center-bottom (средняя треть по ширине, верхняя/нижняя треть).
-// Углы экрана и узкие полосы у самых краёв не обрабатываются.
+// center-top и center-bottom (верхняя/нижняя треть по всей ширине внутри краёв).
+// Узкие полосы у самых краёв слева и справа не обрабатываются.
 function getTapZone(clientX, clientY) {
 const width = window.innerWidth;
 const height = window.innerHeight;
 const edge = Math.min(16, width * 0.02);
 if (clientX < edge || clientX > width - edge) return null;
-const midX = clientX >= width / 3 && clientX <= 2 * width / 3;
-const midY = clientY >= height / 3 && clientY <= 2 * height / 3;
-if (midX) {
+// Верхняя и нижняя зоны — по всей ширине, проверка средней трети по ширине не нужна.
 if (clientY < height / 3) return 'center-top';
 if (clientY > 2 * height / 3) return 'center-bottom';
-return 'center';
-}
-if (!midY) return null;
+const midX = clientX >= width / 3 && clientX <= 2 * width / 3;
+if (midX) return 'center';
 return clientX < width / 3 ? 'left' : 'right';
 }
 // Начало ближайшего слова: буквы и цифры. Внутри слова — его начало;
@@ -2017,6 +2042,8 @@ startScreen.classList.add('hidden');
 mainInterface.classList.remove('hidden');
 textInput.classList.remove('hidden');
 textContent.classList.add('hidden');
+// Режим ввода — исключение: панель видима по умолчанию.
+showControlPanel();
 currentMode = 'text';
 rawText = '';
 preparedTextContent = null;
@@ -2071,11 +2098,15 @@ mainInterface.classList.remove('hidden');
 if (currentMode === 'file') {
 textContent.classList.remove('hidden');
 textInput.classList.add('hidden');
+// Возврат на экран озвучки: панель скрыта, полный экран не запрашивается.
+hideControlPanel();
 updateTextDisplay();
 textContent.focus();
 } else if (currentMode === 'text') {
 textInput.classList.remove('hidden');
 textContent.classList.add('hidden');
+// Возврат в режим ввода: панель видима по умолчанию.
+showControlPanel();
 setTimeout(() => textInput.focus(), 100);
 }
 updateStatus('Возвращение к тексту');
@@ -2274,14 +2305,21 @@ dictErrors.textContent = '';
 };
 reader.readAsText(file, 'UTF-8');
 }
+// Подготовка текста: переводы строк, затем табуляции, сжатие пустых строк — последним шагом.
+// Вертикальная табуляция = разделитель абзаца (два переноса), горизонтальная = два пробела.
 function normalizeText(text) {
 if (typeof text !== 'string') return '';
 return text
 .replace(/\r\n/g, '\n')
 .replace(/\r/g, '\n')
-.replace(/\v/g, '\n')
+.replace(/\v/g, '\n\n')
+.replace(/\t/g, '  ')
 .replace(/\n{3,}/g, '\n\n');
 }
+// Запасное окно поиска разделителя: фиксированная ширина, не связана с настройкой
+// «Длина окна поиска разделителя» — она задаёт только основное окно.
+const FALLBACK_WINDOW = 120;
+// Обрезки пробелов по краям фрагмента нет: исходные пробелы и переносы строк сохраняются.
 function splitIntoFragments(text) {
 if (!text || typeof text !== 'string') return [];
 text = normalizeText(text);
@@ -2290,15 +2328,32 @@ const fragments = [];
 let currentIndex = 0;
 const minLength = minFragmentLength;
 const mainLength = mainFragmentLength;
-const fallbackDistance = mainFragmentLength;
+const fallbackDistance = FALLBACK_WINDOW;
 const HWS_RE = /[^\S\n\v\r]/;
 function isHWS(ch) { return ch !== undefined && HWS_RE.test(ch); }
 function isLineBreak(ch) { return ch === '\n'; }
 function isDigit(ch) { return ch >= '0' && ch <= '9'; }
 const LOWER_RE = /\p{Ll}/u;
 function isLower(ch) { return ch !== undefined && ch !== '' && LOWER_RE.test(ch); }
+// Одиночный «чистый» перенос: нет горизонтального пробела ни перед ним, ни после него,
+// и он не входит в двойной перенос (разделитель абзаца).
+function isBareLineBreak(i) {
+if (!isLineBreak(text[i])) return false;
+const prev = i > 0 ? text[i - 1] : '';
+const next = i + 1 < textLength ? text[i + 1] : '';
+if (prev && (isHWS(prev) || isLineBreak(prev))) return false;
+if (next && (isHWS(next) || isLineBreak(next))) return false;
+return true;
+}
+// Таблица приоритетов основного окна поиска.
+// 1: перенос, пробелы, перенос. 2: два и более пробела перед переносом.
+// 3: закрывающая фигурная скобка; перенос перед двумя и более пробелами.
+// 4: многоточие. 5: конец предложения; перенос перед одним пробелом; один пробел перед переносом.
+// 8: точка с запятой. Прежние приоритеты 6 и 7 не используются.
 function matchSeparatorAt(i) {
 const c = text[i];
+// Приоритет 1: перенос строки, возможные горизонтальные пробелы, ещё один перенос.
+// Граница после второго переноса.
 if (isLineBreak(c)) {
 let j = i + 1;
 while (j < textLength && isHWS(text[j])) j++;
@@ -2306,6 +2361,8 @@ if (j < textLength && isLineBreak(text[j])) {
 return { priority: 1, end: j + 1 };
 }
 }
+// Приоритет 2: два и более горизонтальных пробела перед переносом строки.
+// Граница после переноса.
 if (isHWS(c)) {
 let j = i;
 while (j < textLength && isHWS(text[j])) j++;
@@ -2313,9 +2370,21 @@ if (j - i >= 2 && j < textLength && isLineBreak(text[j])) {
 return { priority: 2, end: j + 1 };
 }
 }
+// Приоритет 3: закрывающая фигурная скобка.
 if (c === '}') return { priority: 3, end: i + 1 };
+// Приоритет 3: перенос строки, после которого идут два и более горизонтальных пробела.
+// Граница сразу после переноса: пробелы остаются в начале следующего фрагмента.
+if (isLineBreak(c)) {
+let j = i + 1;
+while (j < textLength && isHWS(text[j])) j++;
+if (j - (i + 1) >= 2) {
+return { priority: 3, end: i + 1 };
+}
+}
+// Приоритет 4: многоточие.
 if (c === '\u2026') return { priority: 4, end: i + 1 };
 if (c === '.' && text.startsWith('...', i)) return { priority: 4, end: i + 3 };
+// Приоритет 5: конец предложения с прежними проверками.
 if (c === '.') {
 const next = i + 1 < textLength ? text[i + 1] : '';
 if (!(next && (isDigit(next) || isLower(next)))) {
@@ -2328,20 +2397,25 @@ if (!(next && (isLower(next) || next === '('))) {
 return { priority: 5, end: i + 1 };
 }
 }
-if (isHWS(c)) {
-const next = i + 1 < textLength ? text[i + 1] : '';
-if (next && isLineBreak(next)) {
-return { priority: 6, end: i + 2 };
-}
-}
+// Приоритет 5: перенос строки, после которого идёт один горизонтальный пробел.
+// Граница после переноса, пробел не съедается.
 if (isLineBreak(c)) {
 const next = i + 1 < textLength ? text[i + 1] : '';
-if (next && isHWS(next)) {
-let j = i + 1;
-while (j < textLength && isHWS(text[j])) j++;
-return { priority: 7, end: j };
+const after = i + 2 < textLength ? text[i + 2] : '';
+if (next && isHWS(next) && !(after && isHWS(after))) {
+return { priority: 5, end: i + 1 };
 }
 }
+// Приоритет 5: один горизонтальный пробел перед переносом строки.
+// Граница после переноса, пробел остаётся в текущем фрагменте.
+if (isHWS(c)) {
+const prev = i > 0 ? text[i - 1] : '';
+const next = i + 1 < textLength ? text[i + 1] : '';
+if (!(prev && isHWS(prev)) && next && isLineBreak(next)) {
+return { priority: 5, end: i + 2 };
+}
+}
+// Приоритет 8: точка с запятой.
 if (c === ';') return { priority: 8, end: i + 1 };
 return null;
 }
@@ -2373,17 +2447,32 @@ fragmentEnd = best.end;
 const fbStart = searchEnd;
 const fbEnd = Math.min(searchEnd + fallbackDistance, textLength);
 let found = -1;
+// Проход 1: знаки конца предложения и переносы, кроме одиночных чистых.
+// Двойной перенос забирается целиком, перенос с пробелом рядом — сразу после переноса.
 for (let i = fbStart; i < fbEnd; i++) {
 const c = text[i];
 if (c === '\u2026') { found = i + 1; break; }
 if (c === '.' && text.startsWith('...', i)) { found = i + 3; break; }
 if (c === '.' || c === '?' || c === '!' || c === ';') { found = i + 1; break; }
-if (isLineBreak(c)) { found = i + 1; break; }
+if (isLineBreak(c) && !isBareLineBreak(i)) {
+let j = i + 1;
+while (j < textLength && isLineBreak(text[j])) j++;
+found = j;
+break;
 }
+}
+// Проход 2: запятая, одиночный чистый перенос строки, двоеточие.
 if (found === -1) {
 for (let i = fbStart; i < fbEnd; i++) {
 const c = text[i];
-if (c === ',' || isHWS(c)) { found = i + 1; break; }
+if (c === ',' || c === ':' || isBareLineBreak(i)) { found = i + 1; break; }
+}
+}
+// Проход 3: любой горизонтальный пробельный символ.
+// Переносы строк здесь не нужны: каждый уже перехвачен первым или вторым проходом.
+if (found === -1) {
+for (let i = fbStart; i < fbEnd; i++) {
+if (isHWS(text[i])) { found = i + 1; break; }
 }
 }
 fragmentEnd = (found !== -1) ? found : fbEnd;
@@ -2424,6 +2513,8 @@ mainInterface.classList.remove('hidden');
 textContent.classList.remove('hidden');
 textInput.classList.add('hidden');
 currentMode = 'file';
+// Вход на экран озвучки после загрузки файла: панель скрыта.
+hideControlPanel();
 updateTextDisplay();
 textContent.focus();
 let statusMsg = `Файл "${file.name}" загружен. Фрагментов: ${fragments.length}`;
@@ -2544,8 +2635,9 @@ const span = document.createElement('span');
 span.dataset.index = i;
 span.textContent = list[i];
 fragmentSpans[i] = span;
+// Добавочный пробел между фрагментами не вставляется:
+// исходные пробелы уже сохранены внутри самих фрагментов.
 batch.appendChild(span);
-batch.appendChild(document.createTextNode(' '));
 }
 textContent.replaceChildren(batch);
 renderedFragments = list;
@@ -2596,6 +2688,8 @@ announcer.textContent = message;
 announceTimer = null;
 }, 60);
 }
+// Строка состояния: пустое сообщение — скрыта, непустое — видна.
+// От видимости панели управления не зависит.
 function updateStatus(message, type = 'info') {
 statusSequence++;
 statusContainer.textContent = message;
@@ -2960,7 +3054,6 @@ updateStatus('');
 document.addEventListener('keydown', function(e) {
 if (e.key !== 'Tab' || e.ctrlKey || e.altKey || e.metaKey) return;
 const controlRow = document.querySelector('.control-row');
-const status = document.getElementById('status');
 const textInputEl = document.getElementById('textInput');
 const textContentEl2 = document.getElementById('textContent');
 const activeIsText = (document.activeElement === textInputEl && !textInputEl.classList.contains('hidden')) ||
@@ -2969,7 +3062,7 @@ if (activeIsText) {
 e.preventDefault();
 if (controlRow && controlRow.classList.contains('hidden')) {
 controlRow.classList.remove('hidden');
-if (status) status.classList.remove('hidden');
+// Строка состояния не показывается принудительно: ею управляет только сообщение.
 updateStatus('Панель управления восстановлена для навигации');
 }
 const focusable = controlRow
